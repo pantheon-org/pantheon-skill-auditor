@@ -14,27 +14,30 @@ how it is installed.
 - `skills/skill-quality-auditor/`: the skill (`SKILL.md`, `AGENTS.md`, `references/`, `evals/`, `assets/`).
   `crates/skill-auditor/build.rs` embeds it in the binary, so a change here changes the binary.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256.
-- `.github/workflows/`: CI. `rust-ci.yml` is the source of truth for what must pass. `audit-skill.yml` audits the
-  skill with a released binary, installed through `action.yml`. All but `release.yml` are rendered by the scaffold
-  (see "Rendered files").
-- `scaffold.pkl`: the pantheon-scaffold configuration. `.pkl-gen/manifest.json` records what it rendered.
+- `.github/workflows/`: CI. `.github/workflows/ci-testing.yml` is the source of truth for what must pass.
+  `.github/workflows/ci-audit-skill.yml` audits the skill with a released binary, installed through `action.yml`. All but
+  `.github/workflows/release.yml` and `.github/workflows/release-label.yml` are rendered by the scaffold (see "Rendered
+  files").
+- `.scaffold/config.pkl`: the pantheon-scaffold configuration. `.scaffold/manifest.json` records what it rendered.
 - `.context/`: gitignored working state. Never commit it.
 
 ## Rendered files
 
-The CI, tooling and lint files are rendered from the `pantheon-scaffold` package by `scaffold.pkl`, and `Scaffold check`
-fails when one drifts. Change `scaffold.pkl` (for example `toolchain`) and run
-`pantheon-scaffold render scaffold.pkl` instead of editing a rendered file by hand, or move to a newer package with `pantheon-scaffold upgrade <version>`. Kept by
-hand: `hk.pkl`, the release-please files, `SECURITY.md`, the cargo-dist `release.yml`, `release-label.yml` (with its script) and `.mise/conf.d/repo.toml`.
+The CI, tooling and lint files are rendered from the `pantheon-scaffold` package by `.scaffold/config.pkl`, and
+`Scaffold check` fails when one drifts. Change `.scaffold/config.pkl` (for example `toolchain`) and run
+`pantheon-scaffold render` instead of editing a rendered file by hand, or move to a newer package with
+`pantheon-scaffold upgrade <version>`. Kept by hand: `hk.pkl`, `mise.toml`, the release-please files, `SECURITY.md`,
+the cargo-dist `.github/workflows/release.yml` and `.github/workflows/release-label.yml` (with its script).
+`.scaffold/presets/keep-labels.pkl` keeps the `bug` and `enhancement` labels, which the package would delete.
 Dependabot skips the rendered workflows, so their action pins move with `upgrade`. It also ignores
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
-`dist generate`. `hk.pkl` does not import `hk.shared.pkl` yet.
+`dist generate`. `hk.pkl` takes the shared hook steps from `.github/hk.shared.pkl`.
 
 ## Commands
 
-Tools are pinned in `mise.toml`, which the scaffold renders; a tool of this repository alone goes in
-`.mise/conf.d/repo.toml`. `mise.lock` records every tool with its checksum. `mise install` sets them up and installs
-the git hooks.
+Tools are pinned in `.mise.toml`, which the scaffold renders; a tool of this repository alone goes in `mise.toml`.
+`mise.lock` records every tool with its checksum. `mise install --include-lazy` sets them up and installs the git
+hooks.
 
 ```bash
 cargo fmt --all --check
@@ -78,10 +81,11 @@ BLESS_GOLDENS=1 cargo test -p pantheon-skill-auditor --test grade_parity
   findings are listed in `.github/zizmor.yml` (matched by line and column) and `.github/actionlint.yaml`. After
   `dist generate`, re-run both linters and update the line numbers if they moved.
 - Markdown is linted by rumdl with `.rumdl.toml`. Shell scripts must pass shellcheck.
-- The Rust toolchain version is set in `rust-toolchain.toml` (the source of truth) and `toolchain` in `scaffold.pkl`,
-  with `rust-version` in `Cargo.toml` as its major.minor. `mise.toml`, `rust-ci.yml` and `cargo-deny.yml` follow the
-  render. Change them together: `.github/scripts/check-toolchain-version.sh` runs in `rust-ci.yml` and fails if
-  they differ.
+- The Rust toolchain version is set in `rust-toolchain.toml` (the source of truth) and `toolchain` in
+  `.scaffold/config.pkl`, with `rust-version` in `Cargo.toml` as its major.minor. `.mise.toml`,
+  `.github/workflows/ci-testing.yml` and `.github/workflows/scan-cargo-deny.yml` follow the render. Change them
+  together: `.github/scripts/check-toolchain-version.sh` runs in `.github/workflows/ci-testing.yml` and fails if they
+  differ.
 - The `pahdk-*` dependencies are pinned in the root `Cargo.toml`, to a git tag. Both must share one pin.
 - A workflow `run:` block holds at most 15 lines of code; longer logic goes in a script under `.github/scripts/`.
 - `validate` and `check` exit 0 clean, 1 error, 2 warnings only, 3 usage error. Keep those codes; workflows depend
@@ -89,5 +93,5 @@ BLESS_GOLDENS=1 cargo test -p pantheon-skill-auditor --test grade_parity
 - The scoring path is a pure function of on-disk content: no LLM and no network access.
 - State is stored under `$XDG_DATA_HOME/tekhne/skill-auditor` (or `~/.local/share/tekhne/skill-auditor`). Keep that
   path.
-- This repository audits its own skill with a released binary. Until it has its own release, `audit-skill.yml` uses
+- This repository audits its own skill with a released binary. Until it has its own release, `ci-audit-skill.yml` uses
   the bootstrap binary from the tekhne `v0.3.0` tool release.
