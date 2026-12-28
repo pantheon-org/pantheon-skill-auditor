@@ -16,13 +16,6 @@
         "claude-settings"
       ]
     },
-    ".coderabbit.yaml": {
-      "class": "owned",
-      "hash": "4083af3a5d26d4738cc1ad9e451e58ec544cf4685bcaf1c219bf52a9f4243276",
-      "builtins": [
-        "coderabbit"
-      ]
-    },
     ".github/ISSUE_TEMPLATE/bug_report.yml": {
       "class": "owned",
       "hash": "cc244f4945f29394808fec030acd52947118d6d9dac3e4b5bbfad6c4f9ced73a",
@@ -107,13 +100,6 @@
         "cargo-deny"
       ]
     },
-    ".github/dependabot.yml": {
-      "class": "owned",
-      "hash": "24a368efd754d8d333271c57488463294dbdfa7de36c832eed67ab70b9aff17c",
-      "builtins": [
-        "dependabot"
-      ]
-    },
     ".github/hk.shared.pkl": {
       "class": "owned",
       "hash": "d0de128d0c845f5abeb63c7b1806e15ee2997dcca83ea9bdde0111454e8c1a31",
@@ -161,6 +147,13 @@
       "hash": "e186dce3cece7c8f63a3756ab5c81c93cb93325fd735171625e4a621bb7b9419",
       "builtins": [
         "release-please"
+      ]
+    },
+    ".github/renovate.json5": {
+      "class": "owned",
+      "hash": "e0c6ef7c8736b9c5469b352332a4ee84dbe02fe62e3a0ea6d04446553430dd17",
+      "builtins": [
+        "renovate"
       ]
     },
     ".github/scripts/agnix-assemble-comment.sh": {
@@ -314,6 +307,13 @@
         "plumber"
       ]
     },
+    ".github/scripts/pr-agent-served-by.sh": {
+      "class": "owned",
+      "hash": "8d1d68f34254637735e66c66f275d2c86661f1ddf4597dab7b9d7cbee1117fa6",
+      "builtins": [
+        "pr-agent"
+      ]
+    },
     ".github/scripts/release-automerge.sh": {
       "class": "owned",
       "hash": "506df2c28eff4d2b8e9f523879cbeec3187ef259274b727c16727718cbb64fa7",
@@ -386,6 +386,13 @@
         "scaffold-check"
       ]
     },
+    ".github/workflows/pr-agent.yml": {
+      "class": "owned",
+      "hash": "a38d734934cb7ea3348d823184092932028395423e13b5438e916cb3dec5b4f8",
+      "builtins": [
+        "pr-agent"
+      ]
+    },
     ".github/workflows/pr-auto-rebase.yml": {
       "class": "owned",
       "hash": "15dc766c41981e885018afbcf60b86e2d488f2f5619afb7da988ce9eccdc8c6e",
@@ -395,7 +402,7 @@
     },
     ".github/workflows/pr-checks-summary.yml": {
       "class": "owned",
-      "hash": "b72f417abc9386cb90e66476e7ea6442f0ac8be9ba27b350627051840d062b89",
+      "hash": "7e212060ff293717486eb22a7d6f7bfadbddb98d7a220cde75255bcd742e7754",
       "builtins": [
         "checks-summary"
       ]
@@ -520,6 +527,13 @@
       "hash": "7b6f60bdf06b81b4add3900534a9f5ac8fc4786cd4f068ce884c54c51aa771e5",
       "builtins": [
         "mise"
+      ]
+    },
+    ".pr_agent.toml": {
+      "class": "owned",
+      "hash": "595b147bf081e6dd5027fcf40ec4283275c0da920419c452c72a5440f8ae4312",
+      "builtins": [
+        "pr-agent"
       ]
     },
     ".rumdl.toml": {
