@@ -51,31 +51,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  changes:
-    name: Changed paths
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-      rust: ${{ steps.diff.outputs.rust }}
-      workflows: ${{ steps.diff.outputs.workflows }}
-      deps: ${{ steps.diff.outputs.deps }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-        fetch-depth: 0
-    - name: Work out which files changed
-      id: diff
-      run: bash .github/scripts/changed-paths.sh "$BASE_SHA"
-      env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
   build-test:
     name: Build, test, lint
     runs-on: ubuntu-latest
-    needs:
-    - changes
-    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.workflows == 'true' || needs.changes.outputs.deps == 'true'
     permissions:
       contents: read
     timeout-minutes: 15
@@ -102,9 +80,6 @@ jobs:
   inline-scripts:
     name: Inline Scripts
     runs-on: ubuntu-latest
-    needs:
-    - changes
-    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.workflows == 'true' || needs.changes.outputs.deps == 'true'
     permissions:
       contents: read
     timeout-minutes: 5
@@ -117,9 +92,7 @@ jobs:
   check:
     name: Scaffold check
     runs-on: ubuntu-latest
-    needs:
-    - changes
-    if: (needs.changes.outputs.code == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.workflows == 'true' || needs.changes.outputs.deps == 'true') && (github.event_name == 'pull_request')
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     timeout-minutes: 10

@@ -123,7 +123,7 @@
     },
     ".github/labels.retired.txt": {
       "class": "owned",
-      "hash": "9d24b5bb2bf59535917bcb0dafebd2c7c44ece5bf90ed2cf980fe4f707a94296",
+      "hash": "612dbe45f3f84591b206dabb3bebf5200a7415fc2aafb00b7c13457947fefbb8",
       "builtins": [
         "sync-labels"
       ]
@@ -379,7 +379,7 @@
     },
     ".github/workflows/ci-testing.yml": {
       "class": "owned",
-      "hash": "87d5b34cf56aecd60091d32759d6c638694ed02524f89ab87d398a3fbfc60c0e",
+      "hash": "172a78b5e83dd3b1789c4622b813a3ccc9fda7e30c840ed128a9896fb506f531",
       "builtins": [
         "rust-ci",
         "inline-scripts",
@@ -614,5 +614,8 @@
         "rust-toolchain"
       ]
     }
+  },
+  "presets": {
+    "presets/keep-labels.pkl": "b959e3a62983f54c48a7eb3d8abb136bc039afd507a8ccc8ec32c1938ec96ec1"
   }
 }

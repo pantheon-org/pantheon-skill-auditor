@@ -3,6 +3,10 @@ amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0
 
 import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.1/pantheon-scaffold@0.13.1::sha256:339f71ea6bc282ab4e76b032b0c9b58cf869fa18309cf2a1bd8ea4fef8f0c670#/Builtins.pkl"
 
+import "presets/keep-labels.pkl" as keepLabels
+
+presets { "presets/keep-labels.pkl" }
+
 options {
   ecosystem = "rust"
   reviewBot = "coderabbit"
@@ -16,14 +20,18 @@ options {
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }
   // The Monday merge of the release PR stays on, as it was before the adoption (the package default is manual).
   releaseAutomerge = "always"
+  // build.rs embeds the skill in the binary, so a skill-only change has to build and test.
+  alwaysRun { "testing" }
 }
 
 workflows { ...Builtins.standardWorkflows(options) }
 
-files {
+local allFiles = new Mapping {
   ...Builtins.standardFiles(options)
   ...Builtins.baseFiles(options)
   ...Builtins.toolingFiles(options)
   ...Builtins.miseFiles(options)
   ...Builtins.hkFiles(options)
 }
+
+files = keepLabels.apply(allFiles)
