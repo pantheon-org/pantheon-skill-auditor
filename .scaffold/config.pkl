@@ -23,6 +23,8 @@ options {
   releaseAutomerge = "always"
   // build.rs embeds the skill in the binary, so a skill-only change has to build and test.
   alwaysRun { "testing" }
+  // Report this repository's scaffold version and options to pantheon-scaffold's adoption page, weekly.
+  telemetry = true
 }
 
 workflows {
