@@ -16,8 +16,7 @@ how it is installed.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256.
 - `.github/workflows/`: CI. `.github/workflows/ci-testing.yml` is the source of truth for what must pass.
   `.github/workflows/ci-audit-skill.yml` audits the skill with a released binary, installed through `action.yml`. All but
-  `.github/workflows/release.yml` and `.github/workflows/release-label.yml` are rendered by the scaffold (see "Rendered
-  files").
+  `.github/workflows/release.yml` are rendered by the scaffold (see "Rendered files").
 - `.scaffold/config.pkl`: the pantheon-scaffold configuration. `.scaffold/manifest.json` records what it rendered.
 - `.context/`: gitignored working state. Never commit it.
 
@@ -26,8 +25,8 @@ how it is installed.
 The CI, tooling and lint files are rendered from the `pantheon-scaffold` package by `.scaffold/config.pkl`, and
 `Scaffold check` fails when one drifts. Change `.scaffold/config.pkl` (for example `toolchain`) and run
 `pantheon-scaffold render` instead of editing a rendered file by hand, or move to a newer package with
-`pantheon-scaffold upgrade <version>`. Kept by hand: `hk.pkl`, `mise.toml`, the release-please files, `SECURITY.md`,
-the cargo-dist `.github/workflows/release.yml` and `.github/workflows/release-label.yml` (with its script).
+`pantheon-scaffold upgrade <version>`. Kept by hand: `hk.pkl`, `mise.toml`, the release-please files, `SECURITY.md`
+and the cargo-dist `.github/workflows/release.yml`. `.github/scripts/tag-release.sh` also relabels the merged release PR.
 `.scaffold/presets/keep-labels.pkl` keeps the `bug` and `enhancement` labels, which the package would delete.
 Renovate skips the rendered workflows, so their action pins move with `upgrade`. It also ignores
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
