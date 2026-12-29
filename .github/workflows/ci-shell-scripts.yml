@@ -1,0 +1,57 @@
+# Lints and tests the repository's own shell scripts. The lint runs shellcheck on
+# every tracked .sh, .bash and .bats file, and fails when a script in
+# .github/scripts/ that the scaffold does not own has no tests/shell/<name>.bats.
+# The tests are the bats files in tests/shell/. Run both locally with
+# `mise run lint:shell` and `mise run test:shell`.
+#
+# Runs on every change: a shell script can sit anywhere in the repository, and the
+# check must always report a conclusion for the ruleset to require it. Also runs on
+# push to main as a post-merge safety net. Turned on with
+# options.shellScripts = true in the scaffold config.
+name: 'CI: Shell scripts'
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    branches:
+    - main
+  push:
+    branches:
+    - main
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shell-scripts:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MISE_ENABLE_TOOLS: bats,jq,shellcheck
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      with:
+        version: 2026.10.25
+        install: false
+        cache: false
+    - name: Install the pinned tools from the lock file
+      id: install
+      run: |
+        mise install --locked
+        for tool in bats jq shellcheck; do
+          mise which "$tool"
+        done
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+    - name: Lint the scripts and check that each has a test
+      run: mise run lint:shell
+    - name: Run the tests
+      if: '!cancelled() && steps.install.outcome == ''success'''
+      run: mise run test:shell

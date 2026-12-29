@@ -21,6 +21,8 @@ pkl = "latest"
 yq = "latest"
 jq = "latest"
 shellcheck = "latest"
+# Runs the tests of the shell scripts in tests/shell/ (the test:shell task). Pinned in the scaffold package (Tools.pkl).
+bats = "1.14.0"
 # Scans the staged diff for committed secrets (the pre-commit step of hk.shared.pkl) and the commits a pull request adds. Pinned in the scaffold package (Tools.pkl).
 betterleaks = "1.10.1"
 # rumdl is pre-1.0, so a minor bump can add rules and change what the lint gate
@@ -29,7 +31,7 @@ rumdl = "0.3.10"
 # Lints skill frontmatter and agent files. Pinned in the scaffold package (Tools.pkl).
 "github:agent-sh/agnix" = "0.56.6"
 # The scaffold runner, released together with the package that rendered this file.
-"github:pantheon-org/pantheon-scaffold" = "0.13.3"
+"github:pantheon-org/pantheon-scaffold" = "0.13.5"
 
 [settings]
 # Refuse tool releases younger than a week when resolving versions.
@@ -53,3 +55,12 @@ postinstall = "if command -v hk >/dev/null; then hk install; fi"
 # On entering the project, ensure tools are installed. On first run this
 # triggers postinstall (which installs the git hooks); afterwards it is a no-op.
 enter = "mise install -q"
+
+[tasks."lint:shell"]
+# The shell-scripts builtin: the CI: Shell scripts workflow runs both tasks on every pull request.
+description = "Run shellcheck on the shell files and check that each local script has a test"
+run = "bash .github/scripts/check-shell-scripts.sh --exclude 'crates/*/tests/golden-corpus/**'"
+
+[tasks."test:shell"]
+description = "Run the bats tests of the local scripts in tests/shell/"
+run = "bats --print-output-on-failure --allow-empty-suite tests/shell"
