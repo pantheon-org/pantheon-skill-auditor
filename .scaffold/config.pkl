@@ -12,6 +12,8 @@ options {
   reviewBot = "pr-agent"
   updater = "renovate"
   dependencyDashboard = true
+  // The open issues, ranked by priority, effort and age, in one pinned issue that a workflow rewrites.
+  backlogIssue = true
   toolchain = "1.96.1"
   skills = true
   skillName = "skill-quality-auditor"

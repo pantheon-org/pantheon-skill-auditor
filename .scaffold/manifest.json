@@ -116,7 +116,7 @@
     },
     ".github/labels.txt": {
       "class": "owned",
-      "hash": "c851b2948cc64a83729d6f32b5bda49b0e08a17c913b29fe4189018f7b42c7c3",
+      "hash": "872d187ec4927ae41d1c8734262502db0e415e282c45524cdbd2e6efcdb9cb17",
       "builtins": [
         "sync-labels"
       ]
@@ -151,7 +151,7 @@
     },
     ".github/renovate.json5": {
       "class": "owned",
-      "hash": "fa380699dda4ad68c6c864cad327eda2c03e5b908243db3a347ad2f42465dff2",
+      "hash": "2d812bcd9d4a575fd7d969d65cc8077485f20b01533f0e92041dd2c1ef6a7848",
       "builtins": [
         "renovate"
       ]
@@ -467,6 +467,13 @@
       "class": "external",
       "builtins": [
         "release"
+      ]
+    },
+    ".github/workflows/repo-backlog-issue.yml": {
+      "class": "owned",
+      "hash": "00821b5b10078224533e9fa15931a13d326921e6d3aa2e50222e9a2d21686ee0",
+      "builtins": [
+        "backlog-issue"
       ]
     },
     ".github/workflows/repo-sync-labels.yml": {

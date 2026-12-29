@@ -1,0 +1,61 @@
+# Keeps the backlog order in one pinned issue. `pantheon-scaffold backlog publish`
+# ranks the open issues by their Priority and Effort fields, then by age, and
+# rewrites the body of the issue that starts with the
+# <!-- pantheon-scaffold:backlog --> line, creating and pinning it on the first run.
+# The fields on the issues are the source of truth: an edit to the backlog issue
+# is overwritten on the next run.
+#
+# Runs when an issue changes, when an issue review completes where the
+# repository runs one (its Status write starts no other workflow), nightly (a
+# pull request opening or merging, and a field edited on its own, send no issue
+# event), and by hand. A burst of edits
+# cancels the runs in progress, so the last one writes. It writes the issue body,
+# and gives Renovate's open Dependency Dashboard the issue type Dashboard where
+# the repository has that type: no comment and no commit.
+name: 'Repo: Backlog issue'
+'on':
+  issues:
+    types:
+    - opened
+    - edited
+    - closed
+    - reopened
+    - deleted
+    - transferred
+    - labeled
+    - unlabeled
+    - typed
+    - untyped
+  schedule:
+  - cron: 23 3 * * *
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+jobs:
+  publish:
+    name: Publish the backlog issue
+    runs-on: ubuntu-latest
+    if: github.event_name != 'issues' || !startsWith(github.event.issue.body, '<!-- pantheon-scaffold:backlog -->')
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      with:
+        version: 2026.10.25
+        install: false
+        cache: false
+    - name: Install the pinned tools from the lock file
+      run: mise install --locked
+    - name: Rank the open issues and rewrite the backlog issue
+      run: mise x -- pantheon-scaffold backlog publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}

@@ -90,6 +90,8 @@ BLESS_GOLDENS=1 cargo test -p pantheon-skill-auditor --test grade_parity
 - `validate` and `check` exit 0 clean, 1 error, 2 warnings only, 3 usage error. Keep those codes; workflows depend
   on them.
 - The scoring path is a pure function of on-disk content: no LLM and no network access.
+- The pinned `Backlog` issue is written by `.github/workflows/repo-backlog-issue.yml` (`backlogIssue` in
+  `.scaffold/config.pkl`). Never edit it: set the type, `Priority` and `Effort` on the issues it lists instead.
 - State is stored under `$XDG_DATA_HOME/tekhne/skill-auditor` (or `~/.local/share/tekhne/skill-auditor`). Keep that
   path.
 - This repository audits its own skill with a released binary. Until it has its own release, `ci-audit-skill.yml` uses
