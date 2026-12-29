@@ -109,7 +109,7 @@
     },
     ".github/labels.retired.txt": {
       "class": "owned",
-      "hash": "612dbe45f3f84591b206dabb3bebf5200a7415fc2aafb00b7c13457947fefbb8",
+      "hash": "9d24b5bb2bf59535917bcb0dafebd2c7c44ece5bf90ed2cf980fe4f707a94296",
       "builtins": [
         "sync-labels"
       ]
@@ -654,8 +654,5 @@
         "rust-toolchain"
       ]
     }
-  },
-  "presets": {
-    "presets/keep-labels.pkl": "9b53bef6ecabb9c0a236a7a29fa1f8ebaaeb64a5948453cfc551d388acd3655d"
   }
 }

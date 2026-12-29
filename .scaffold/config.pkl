@@ -3,10 +3,6 @@ amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0
 
 import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.3/pantheon-scaffold@0.13.3::sha256:b3ed8a51e86800ba90799a2ef1969e8cfa33e4ee4f643577e547282020a9175a#/Builtins.pkl"
 
-import "presets/keep-labels.pkl" as keepLabels
-
-presets { "presets/keep-labels.pkl" }
-
 options {
   ecosystem = "rust"
   reviewBot = "pr-agent"
@@ -35,12 +31,10 @@ workflows {
   ["upgrade-scaffold"] = Builtins.upgradeWorkflow(options)
 }
 
-local allFiles = new Mapping {
+files {
   ...Builtins.standardFiles(options)
   ...Builtins.baseFiles(options)
   ...Builtins.toolingFiles(options)
   ...Builtins.miseFiles(options)
   ...Builtins.hkFiles(options)
 }
-
-files = keepLabels.apply(allFiles)

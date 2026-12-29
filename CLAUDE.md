@@ -27,7 +27,6 @@ The CI, tooling and lint files are rendered from the `pantheon-scaffold` package
 `pantheon-scaffold render` instead of editing a rendered file by hand, or move to a newer package with
 `pantheon-scaffold upgrade <version>`. Kept by hand: `hk.pkl`, `mise.toml`, the release-please files, `SECURITY.md`
 and the cargo-dist `.github/workflows/release.yml`. `.github/scripts/tag-release.sh` also relabels the merged release PR.
-`.scaffold/presets/keep-labels.pkl` keeps the `bug` and `enhancement` labels, which the package would delete.
 Renovate skips the rendered workflows, so their action pins move with `upgrade`. It also ignores
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
 `dist generate`. `hk.pkl` takes the shared hook steps from `.github/hk.shared.pkl`.
