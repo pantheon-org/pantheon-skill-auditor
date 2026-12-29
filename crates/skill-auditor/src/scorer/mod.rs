@@ -61,15 +61,28 @@ fn warn_diag(dimension: &str, message: &str) -> Diagnostic {
     }
 }
 
+/// Version of this auditor, recorded in every result so that a score moved by
+/// the scorer can be told from one moved by the skill.
+pub const AUDITOR_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// The output of scoring a skill (Go `Result`). The JSON shape (field order,
 /// camelCase names, sorted `dimensions` keys, omitted empty detail arrays)
-/// matches the Go `--json` and stored `audit.json` format.
+/// matches the Go `--json` and stored `audit.json` format, plus
+/// `auditorVersion`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Result {
     /// The skill path or canonical key.
     pub skill: String,
     /// Score date (YYYY-MM-DD).
     pub date: String,
+    /// Version of the auditor that produced the scores. `None` when read from
+    /// an audit stored before the field existed.
+    #[serde(
+        rename = "auditorVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub auditor_version: Option<String>,
     /// Per-dimension scores keyed by camelCase name (sorted).
     pub dimensions: BTreeMap<String, i32>,
     /// Sum of all dimension scores.
@@ -185,6 +198,7 @@ pub fn score_from_content(
     Result {
         skill: skill_path.to_string_lossy().into_owned(),
         date: date.to_string(),
+        auditor_version: Some(AUDITOR_VERSION.to_string()),
         dimensions,
         total,
         max_total: 140,

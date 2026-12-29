@@ -129,6 +129,8 @@ fn json_output_has_the_contracted_fields() {
         "currentGrade",
         "storedTotal",
         "currentTotal",
+        "storedAuditorVersion",
+        "currentAuditorVersion",
     ] {
         assert!(first.get(key).is_some(), "missing {key} in {first}");
     }
@@ -146,4 +148,57 @@ fn json_is_an_empty_array_when_everything_is_current() {
     let out = run(root.path(), &["check-stored", "group/demo", "--json"]);
     assert_eq!(code(&out), 0);
     assert_eq!(stdout(&out).trim(), "[]");
+}
+
+/// Store an audit, then rewrite it as another version with another total.
+fn store_as_version(root: &Path, version: Option<&str>) {
+    assert_eq!(code(&run(root, &["batch", "group/demo", "--store"])), 0);
+    let dated = std::fs::read_dir(root.join("skills/group/demo/.audits"))
+        .unwrap()
+        .flatten()
+        .next()
+        .expect("a dated folder")
+        .path()
+        .join("audit.json");
+    let mut audit: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&dated).unwrap()).unwrap();
+    assert_eq!(audit["auditorVersion"], env!("CARGO_PKG_VERSION"));
+    let fields = audit.as_object_mut().unwrap();
+    match version {
+        Some(v) => fields.insert("auditorVersion".into(), v.into()),
+        None => fields.remove("auditorVersion"),
+    };
+    fields.insert("total".into(), 1.into());
+    std::fs::write(&dated, audit.to_string()).unwrap();
+}
+
+#[test]
+fn a_stale_audit_from_another_version_names_both() {
+    let root = repo_with_skill(SKILL);
+    store_as_version(root.path(), Some("0.0.1"));
+    let out = run(root.path(), &["check-stored", "group/demo"]);
+    assert_eq!(code(&out), 1);
+    let want = format!(
+        "; stored by auditor 0.0.1, now {}",
+        env!("CARGO_PKG_VERSION")
+    );
+    assert!(stdout(&out).trim_end().ends_with(&want), "{}", stdout(&out));
+
+    let out = run(root.path(), &["check-stored", "group/demo", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("json");
+    assert_eq!(v[0]["storedAuditorVersion"], "0.0.1");
+    assert_eq!(v[0]["currentAuditorVersion"], env!("CARGO_PKG_VERSION"));
+}
+
+#[test]
+fn a_stored_audit_without_a_version_is_still_compared() {
+    let root = repo_with_skill(SKILL);
+    store_as_version(root.path(), None);
+    let out = run(root.path(), &["check-stored", "group/demo"]);
+    assert_eq!(code(&out), 1);
+    assert!(
+        stdout(&out).contains("stored by auditor version unknown"),
+        "{}",
+        stdout(&out)
+    );
 }

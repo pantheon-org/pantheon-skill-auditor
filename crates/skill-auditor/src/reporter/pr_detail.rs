@@ -139,6 +139,7 @@ mod tests {
         Result {
             skill: skill.to_string(),
             date: String::new(),
+            auditor_version: None,
             dimensions,
             total,
             max_total: 140,

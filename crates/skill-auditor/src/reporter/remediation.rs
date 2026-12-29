@@ -181,6 +181,7 @@ mod tests {
         Result {
             skill: "ci-cd/example/generator".to_string(),
             date: String::new(),
+            auditor_version: None,
             total: 115,
             max_total: 140,
             grade: "B".to_string(),

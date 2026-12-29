@@ -56,6 +56,7 @@ mod tests {
         Result {
             skill: "agentic-harness/skill-quality-auditor".to_string(),
             date: TEST_DATE.to_string(),
+            auditor_version: None,
             total: 122,
             max_total: 140,
             grade: "B+".to_string(),
