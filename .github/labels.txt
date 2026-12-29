@@ -2,5 +2,6 @@
 dependencies|0366d6|Pull requests that update a dependency file
 github-actions|000000|Pull requests that update GitHub Actions code
 rust|dea584|Pull requests that update Rust code
+needs-human|d93f0b|The next step is a decision or an action only a person can take
 conflict|b60205|The pull request has a merge conflict with its base branch
 release-paused|fbca04|The release pull request is held: comment /resume to release it
