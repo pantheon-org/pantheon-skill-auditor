@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "packageVersion": "0.13.2",
+  "packageVersion": "0.13.3",
   "files": {
     ".agnix.toml": {
       "class": "owned",
@@ -151,7 +151,7 @@
     },
     ".github/renovate.json5": {
       "class": "owned",
-      "hash": "e0c6ef7c8736b9c5469b352332a4ee84dbe02fe62e3a0ea6d04446553430dd17",
+      "hash": "fa380699dda4ad68c6c864cad327eda2c03e5b908243db3a347ad2f42465dff2",
       "builtins": [
         "renovate"
       ]
@@ -309,7 +309,7 @@
     },
     ".github/scripts/pr-agent-served-by.sh": {
       "class": "owned",
-      "hash": "8d1d68f34254637735e66c66f275d2c86661f1ddf4597dab7b9d7cbee1117fa6",
+      "hash": "ead42b480b79e50636f9c319d7dc460f4fb0b3a6db0199048519edf9af5203f7",
       "builtins": [
         "pr-agent"
       ]
@@ -351,7 +351,7 @@
     },
     ".github/scripts/tag-release.sh": {
       "class": "owned",
-      "hash": "bb75ea1f66a7dccf9e388d5ac5ad823a6a013aac758fdeed6ca62c7d86863a53",
+      "hash": "329fc7ce567f77f5d124455cdacc1facd5a935622c93a67e6985c75974e7b56b",
       "builtins": [
         "release-please"
       ]
@@ -388,7 +388,7 @@
     },
     ".github/workflows/pr-agent.yml": {
       "class": "owned",
-      "hash": "a38d734934cb7ea3348d823184092932028395423e13b5438e916cb3dec5b4f8",
+      "hash": "b109345478731d4f45961a1bbf2372931716d04d47065e1a9b1414519d99337c",
       "builtins": [
         "pr-agent"
       ]
@@ -476,6 +476,11 @@
         "sync-labels"
       ]
     },
+    ".github/workflows/repo-upgrade-scaffold.yml": {
+      "class": "owned",
+      "hash": "fcb24bc3a37076e9fbd4db794f9db88b72ae615784ecbca8c530bab0723772a4",
+      "removeOnDetach": true
+    },
     ".github/workflows/scan-analysis.yml": {
       "class": "owned",
       "hash": "346397d168b24b78f820fab4eab7c4d4f63fd4aca07dd7f358692fb3492e490c",
@@ -524,7 +529,7 @@
     },
     ".mise.toml": {
       "class": "owned",
-      "hash": "7b6f60bdf06b81b4add3900534a9f5ac8fc4786cd4f068ce884c54c51aa771e5",
+      "hash": "9f4e72f4969c2bdb54a500b9788225348a0b9cdf5b2da6b17d3a2506d20efcf6",
       "builtins": [
         "mise"
       ]
@@ -630,6 +635,6 @@
     }
   },
   "presets": {
-    "presets/keep-labels.pkl": "796ac36dd103a19a874a675c8e01a820438e34b86adeb17da6129d23a115b657"
+    "presets/keep-labels.pkl": "9b53bef6ecabb9c0a236a7a29fa1f8ebaaeb64a5948453cfc551d388acd3655d"
   }
 }
