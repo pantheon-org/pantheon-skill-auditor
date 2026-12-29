@@ -1,8 +1,0 @@
-// Keep the `bug` and `enhancement` labels: issues and pull requests here still carry them, and a deleted label cannot be restored.
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.3/pantheon-scaffold@0.13.3::sha256:b3ed8a51e86800ba90799a2ef1969e8cfa33e4ee4f643577e547282020a9175a#/GenFiles.pkl"
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.3/pantheon-scaffold@0.13.3::sha256:b3ed8a51e86800ba90799a2ef1969e8cfa33e4ee4f643577e547282020a9175a#/Presets.pkl"
-
-function apply(files: Mapping<String, GenFiles.GenFile>): Mapping<String, GenFiles.GenFile> =
-  Presets.amendFile(files, ".github/labels.retired.txt", (f) -> (f) {
-    content = f.content.replaceFirst("\nbug\n", "\n").replaceFirst("\nenhancement\n", "\n")
-  })
