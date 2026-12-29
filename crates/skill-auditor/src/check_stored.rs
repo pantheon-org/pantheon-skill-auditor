@@ -1,9 +1,11 @@
 //! Compare a skill's latest stored audit with a fresh evaluation.
 //!
 //! A stored audit is "stale" when its total or any dimension differs from what
-//! the scorer produces now. The audit date and the stored `skill` field are
-//! ignored, so re-storing an unchanged skill, or storing it from a different
-//! checkout, never counts as a change.
+//! the scorer produces now. The audit date, the stored `skill` field and the
+//! auditor version are ignored, so re-storing an unchanged skill, or storing it from a different
+//! checkout, never counts as a change. When an audit
+//! is stale, the finding names both auditor versions, because a different
+//! scorer can move the score of a skill nobody touched.
 
 use crate::prune::{is_date_name, subdirs};
 use crate::scorer::Result as Audit;
@@ -41,6 +43,9 @@ pub struct StoredAudit {
     pub total: i32,
     pub grade: String,
     pub dimensions: BTreeMap<String, i32>,
+    /// Absent from audits stored before the field existed.
+    #[serde(rename = "auditorVersion", default)]
+    pub auditor_version: Option<String>,
 }
 
 /// One stale or missing audit, in the shape printed with `--json`.
@@ -53,6 +58,23 @@ pub struct Finding {
     pub current_grade: String,
     pub stored_total: Option<i32>,
     pub current_total: i32,
+    /// `null` when there is no stored audit or it does not name its version.
+    pub stored_auditor_version: Option<String>,
+    pub current_auditor_version: Option<String>,
+}
+
+impl Finding {
+    /// Which auditor versions the two sides came from, when they differ or the
+    /// stored one is unknown. `None` when they match or nothing is stored.
+    pub fn version_note(&self) -> Option<String> {
+        self.stored_total?;
+        let current = self.current_auditor_version.as_deref().unwrap_or("unknown");
+        match self.stored_auditor_version.as_deref() {
+            Some(stored) if stored == current => None,
+            Some(stored) => Some(format!("stored by auditor {stored}, now {current}")),
+            None => Some(format!("stored by auditor version unknown, now {current}")),
+        }
+    }
 }
 
 /// The newest dated audit under `audits_dir` (`None` when there is none).
@@ -148,6 +170,8 @@ pub fn finding(skill: &str, stored: Option<&StoredAudit>, fresh: &Audit) -> Opti
         current_grade: fresh.grade.clone(),
         stored_total: stored.map(|s| s.total),
         current_total: fresh.total,
+        stored_auditor_version: stored.and_then(|s| s.auditor_version.clone()),
+        current_auditor_version: fresh.auditor_version.clone(),
     })
 }
 
@@ -161,6 +185,7 @@ mod tests {
         Audit {
             skill: "/some/checkout/skills/x/SKILL.md".to_string(),
             date: "2026-10-02".to_string(),
+            auditor_version: Some("0.5.0".to_string()),
             total,
             max_total: 140,
             grade: grade.to_string(),
@@ -184,6 +209,7 @@ mod tests {
             total: a.total,
             grade: a.grade.clone(),
             dimensions: a.dimensions.clone(),
+            auditor_version: a.auditor_version.clone(),
         }
     }
 
@@ -301,6 +327,36 @@ mod tests {
             (Some("B"), "B")
         );
         assert!(finding("ci-cd/helm", Some(&stored(&fresh)), &fresh).is_none());
+    }
+
+    #[test]
+    fn a_version_change_alone_is_not_stale() {
+        let old = audit(114, "B", &[("d1", 10)]);
+        let mut fresh = old.clone();
+        fresh.auditor_version = Some("0.6.0".to_string());
+        assert_eq!(compare(Some(&stored(&old)), &fresh), None);
+    }
+
+    #[test]
+    fn version_note_names_both_versions_only_when_they_differ() {
+        let old = audit(114, "B", &[("d1", 10)]);
+        let mut fresh = audit(118, "B", &[("d1", 14)]);
+        let note = |s: Option<&StoredAudit>, f: &Audit| finding("x", s, f).unwrap().version_note();
+        assert_eq!(note(Some(&stored(&old)), &fresh), None);
+        assert_eq!(note(None, &fresh), None);
+
+        fresh.auditor_version = Some("0.6.0".to_string());
+        assert_eq!(
+            note(Some(&stored(&old)), &fresh).as_deref(),
+            Some("stored by auditor 0.5.0, now 0.6.0")
+        );
+
+        let mut unversioned = stored(&old);
+        unversioned.auditor_version = None;
+        assert_eq!(
+            note(Some(&unversioned), &fresh).as_deref(),
+            Some("stored by auditor version unknown, now 0.6.0")
+        );
     }
 
     #[test]

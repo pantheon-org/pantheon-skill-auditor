@@ -503,7 +503,10 @@ fn run_check_stored(args: &[String], json: bool, repo_root_flag: Option<&str>) -
         }
     } else {
         for f in &findings {
-            println!("STALE {}: {}", f.skill, f.reason);
+            match f.version_note() {
+                Some(note) => println!("STALE {}: {}; {note}", f.skill, f.reason),
+                None => println!("STALE {}: {}", f.skill, f.reason),
+            }
         }
     }
 

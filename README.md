@@ -50,6 +50,18 @@ allows warning-level rules only; a marker for an error-level rule (a prompt over
 hidden Unicode) has no effect and is reported, so a skill cannot hide its own findings. Whoever runs the check can
 allow any rule with `--allow-security-rules=SEC001,SEC020`.
 
+## Stored audits
+
+`evaluate --store` and `batch --store` save each audit beside the skill, in `.audits/<date>/`. `audit.json` records the
+auditor version as `auditorVersion`. When a stored audit is stale, `check-stored` names both versions if they differ, so
+a score moved by a new release can be told from one moved by the skill:
+
+```text
+STALE my-skill: score changed (stored 121, now 123); stored by auditor 0.4.0, now 0.5.0
+```
+
+An audit stored before the field existed is still compared, and its version is reported as unknown.
+
 ## Shell completion
 
 `pantheon-skill-auditor completion <shell>` prints a completion script for `bash`, `zsh`, `fish`, `powershell` or
