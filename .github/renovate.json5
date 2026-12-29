@@ -55,6 +55,7 @@
         ".github/workflows/ci-testing.yml",
         ".github/workflows/scan-cargo-deny.yml",
         ".github/workflows/ci-no-cache-files.yml",
+        ".github/workflows/ci-shell-scripts.yml",
         ".github/workflows/ci-audit-skill.yml",
         ".github/workflows/release-dist-check.yml",
         ".github/workflows/release-dry-run.yml",

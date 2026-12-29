@@ -44,6 +44,8 @@ cargo build --workspace --locked
 cargo test --workspace --locked
 mise run lint        # markdown, via rumdl
 mise run check       # every hk check, the same steps as the git hooks
+mise run lint:shell  # shellcheck, and a bats test for each local script
+mise run test:shell  # the bats tests in tests/shell/
 ```
 
 Run `cargo` with `--locked`: CI does. When checking test results, require `0 failed` on every suite; do not add up
@@ -79,6 +81,9 @@ BLESS_GOLDENS=1 cargo test -p pantheon-skill-auditor --test grade_parity
   findings are listed in `.github/zizmor.yml` (matched by line and column) and `.github/actionlint.yaml`. After
   `dist generate`, re-run both linters and update the line numbers if they moved.
 - Markdown is linted by rumdl with `.rumdl.toml`. Shell scripts must pass shellcheck.
+- A script in `.github/scripts/` that the scaffold does not render needs a bats test, `tests/shell/<name>.bats`. The
+  `CI: Shell scripts` workflow (`shellScripts` in `.scaffold/config.pkl`) lints every shell file outside the golden
+  corpus, fails a local script with no test, and runs the tests.
 - The Rust toolchain version is set in `rust-toolchain.toml` (the source of truth) and `toolchain` in
   `.scaffold/config.pkl`, with `rust-version` in `Cargo.toml` as its major.minor. `.mise.toml`,
   `.github/workflows/ci-testing.yml` and `.github/workflows/scan-cargo-deny.yml` follow the render. Change them
