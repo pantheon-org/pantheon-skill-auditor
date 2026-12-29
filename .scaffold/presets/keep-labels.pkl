@@ -1,6 +1,6 @@
 // Keep the `bug` and `enhancement` labels: issues and pull requests here still carry them, and a deleted label cannot be restored.
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.1/pantheon-scaffold@0.13.1::sha256:339f71ea6bc282ab4e76b032b0c9b58cf869fa18309cf2a1bd8ea4fef8f0c670#/GenFiles.pkl"
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.1/pantheon-scaffold@0.13.1::sha256:339f71ea6bc282ab4e76b032b0c9b58cf869fa18309cf2a1bd8ea4fef8f0c670#/Presets.pkl"
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.2/pantheon-scaffold@0.13.2::sha256:98be186e42572d8aed775122430b38c7dc4b88f9ad54aaa2582972f690c0745c#/GenFiles.pkl"
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.2/pantheon-scaffold@0.13.2::sha256:98be186e42572d8aed775122430b38c7dc4b88f9ad54aaa2582972f690c0745c#/Presets.pkl"
 
 function apply(files: Mapping<String, GenFiles.GenFile>): Mapping<String, GenFiles.GenFile> =
   Presets.amendFile(files, ".github/labels.retired.txt", (f) -> (f) {
