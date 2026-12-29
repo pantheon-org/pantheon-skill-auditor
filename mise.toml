@@ -1,5 +1,9 @@
 # This repository's own tools and tasks. The scaffold's tools and settings are in .mise.toml.
 
+[tools]
+# Test runner for the shell scripts (tests/shell/). Pinned exactly, so a new release cannot change a verdict.
+bats = "1.14.0"
+
 [tasks.setup]
 description = "Install tools and git hooks"
 run = "hk install"
@@ -10,6 +14,14 @@ run = "rumdl check ."
 
 [tasks.lint-fix]
 run = "rumdl check --fix ."
+
+[tasks."lint:shell"]
+description = "Run shellcheck on the shell files and check that each local script has a test"
+run = "bash .github/scripts/check-shell-scripts.sh"
+
+[tasks."test:shell"]
+description = "Run the bats tests of the local scripts (docs: tests/shell/README.md)"
+run = "bats --print-output-on-failure tests/shell"
 
 [tasks.fmt]
 description = "Format Rust sources"
