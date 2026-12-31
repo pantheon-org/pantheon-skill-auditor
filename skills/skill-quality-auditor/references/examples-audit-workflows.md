@@ -41,9 +41,8 @@ skill-auditor batch \
   development/bash-script-generator \
   --store
 
-# Compare against previous baseline
-diff <(cat .context/audits/infrastructure/terraform-generator/2025-12-01/audit.json) \
-     <(cat .context/audits/infrastructure/terraform-generator/$(date +%Y-%m-%d)/audit.json)
+# Compare a skill with its previous baseline, from the skill's own folder
+diff .audits/2025-12-01/audit.json .audits/$(date +%Y-%m-%d)/audit.json
 ```
 
 ## Remediation Workflow

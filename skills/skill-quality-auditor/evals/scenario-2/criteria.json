@@ -9,7 +9,7 @@
     },
     {
       "name": "--store flag used",
-      "description": "Passes --store so results are written to .context/audits/<skill>/YYYY-MM-DD/",
+      "description": "Passes --store so results are written to <skill folder>/.audits/YYYY-MM-DD/",
       "max_score": 10
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "Baseline comparison performed",
-      "description": "Reads previous audit.json files from .context/audits/ and computes score deltas",
+      "description": "Reads previous audit.json files from each skill's .audits/ folder and computes score deltas",
       "max_score": 20
     },
     {
