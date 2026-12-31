@@ -24,7 +24,11 @@ options {
   // Renders the agent rule that says to look for a scaffold Builtin before adding CI, tooling or scripts.
   scaffoldFirst = true
   // Our own workflows, scripts and actions, each with the reason it is not the scaffold's. `check` fails on one that is not listed.
-  localFiles {}
+  localFiles {
+    [".github/scripts/action-audit.sh"] = "the audit step of this repository's own action (action.yml)"
+    [".github/scripts/action-install.sh"] = "the install step of this repository's own action (action.yml)"
+    [".github/workflows/ci-action.yml"] = "tests this repository's own action on Linux and macOS; no Builtin tests a composite action"
+  }
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }
   // The Monday merge of the release PR stays on, as it was before the adoption (the package default is manual).
   releaseAutomerge = "always"
