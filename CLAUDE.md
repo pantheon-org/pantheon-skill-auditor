@@ -33,6 +33,10 @@ Renovate skips the rendered workflows, so their action pins move with `upgrade`.
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
 `dist generate`. `hk.pkl` takes the shared hook steps from `.github/hk.shared.pkl`.
 
+Before adding CI, tooling or scripts, follow this rule:
+
+@.agents/rules/scaffold-first.md
+
 ## Commands
 
 Tools are pinned in `.mise.toml`, which the scaffold renders; a tool of this repository alone goes in `mise.toml`.
@@ -98,6 +102,11 @@ BLESS_GOLDENS=1 cargo test -p pantheon-skill-auditor --test grade_parity
 - The scoring path is a pure function of on-disk content: no LLM and no network access.
 - The pinned `Backlog` issue is written by `.github/workflows/repo-backlog-issue.yml` (`backlogIssue` in
   `.scaffold/config.pkl`). Never edit it: set the type, `Priority` and `Effort` on the issues it lists instead.
+- `.github/workflows/repo-evaluated-projects.yml` runs every January, April, July and October and lists, in one issue, the
+  outside projects that changed since we evaluated them. An "Evaluate" issue records each review as a new last row of its
+  `## Reviewed` table (Source, Commit, Version, Date, Outcome); an outcome starting `stop tracking:` drops the project.
+- A workflow, script or action of our own needs an entry with its reason in `localFiles` in `.scaffold/config.pkl`, or
+  `Scaffold check` fails.
 - State is stored under `$XDG_DATA_HOME/tekhne/skill-auditor` (or `~/.local/share/tekhne/skill-auditor`). Keep that
   path.
 - This repository audits its own skill with a released binary. Until it has its own release, `ci-audit-skill.yml` uses

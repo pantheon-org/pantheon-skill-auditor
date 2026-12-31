@@ -2,6 +2,13 @@
   "manifestVersion": 1,
   "packageVersion": "0.13.6",
   "files": {
+    ".agents/rules/scaffold-first.md": {
+      "class": "owned",
+      "hash": "83c760f0c27132fafce5c236578986c3cf26a95409cbaec7b4298f4266cc6ce5",
+      "builtins": [
+        "scaffold-first"
+      ]
+    },
     ".agnix.toml": {
       "class": "owned",
       "hash": "e073522365c8d01f15e2bd98b7794a6c2c3b1b5553ab73574177e9534fcee5b5",
