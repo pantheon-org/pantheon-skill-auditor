@@ -74,13 +74,15 @@ jobs:
         released="$(gh api "repos/${repo}/releases?per_page=100" --jq '.[] | select(.draft or .prerelease | not) | .tag_name')"
         crossed="$(printf '%s\n' "v${CURRENT}" "$released" | sort -Vu | sed "1,/^v${CURRENT}\$/d" | sed "/^v${LATEST}\$/q")"
         {
-          printf 'Moves the pinned runner and package to %s, then renders. Review the diff before merging.\n\n' "$LATEST"
-          printf '## Upgrading notes\n\n'
+          printf 'Moves the pinned runner and package to %s, then renders. Review the diff before merging.\n\n## Upgrading notes\n\n' "$LATEST"
           for tag in $crossed; do
             printf -- '- [%s](https://github.com/%s/blob/%s/docs/adopting.md#upgrading)\n' "${tag#v}" "$repo" "$tag"
           done
           printf '\n## Render report\n\n```text\n'
-          head -c 50000 "$RUNNER_TEMP/upgrade.log"
+          sed '/^Builtins this repository does not use/,$d' "$RUNNER_TEMP/upgrade.log" | head -c 40000
+          printf '```\n'
+          printf '\n## What this repository does not use\n\n```text\n'
+          sed -n '/^Builtins this repository does not use/,$p' "$RUNNER_TEMP/upgrade.log" | head -c 10000
           printf '```\n'
         } > "$RUNNER_TEMP/body.md"
       env:

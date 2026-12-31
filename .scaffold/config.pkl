@@ -1,7 +1,7 @@
 // Written by `pantheon-scaffold init`. From here on `pantheon-scaffold upgrade` edits the amends line and the imports of the package, and everything else is yours.
-amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.5/pantheon-scaffold@0.13.5::sha256:05617d6207becca12f2951bafedac671069da0c886709e306c19ecbde266b2cb#/Config.pkl"
+amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/Config.pkl"
 
-import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.5/pantheon-scaffold@0.13.5::sha256:05617d6207becca12f2951bafedac671069da0c886709e306c19ecbde266b2cb#/Builtins.pkl"
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/Builtins.pkl"
 
 options {
   ecosystem = "rust"
@@ -19,6 +19,8 @@ options {
   // Lints every shell file and fails a script of our own that has no bats test. The golden corpus holds scripts that are wrong on purpose.
   shellScripts = true
   shellScriptsExclude { "crates/*/tests/golden-corpus/**" }
+  // Four times a year, lists the projects of our "Evaluate" issues that changed since their last "## Reviewed" row, in one issue.
+  evaluatedProjects = true
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }
   // The Monday merge of the release PR stays on, as it was before the adoption (the package default is manual).
   releaseAutomerge = "always"

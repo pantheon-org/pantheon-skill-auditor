@@ -56,7 +56,7 @@ jobs:
         { echo '### Adoption report'; echo '```json'; cat report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       env:
         GITHUB_TOKEN: ${{ github.token }}
-        BUILTINS: actionlint actions-lock agent-policy agnix aislop audit-skill backlog-issue branch-skew cargo-deny checks-summary claude-settings codeql coderabbit commit-types conventional-commits ctxharness dependabot gitignore hk inline-scripts issue-forms mise mise-ci no-cache-files pages plumber pr-agent pr-auto-rebase pr-conflict-label pr-issue pull-request-template release release-automerge release-bump release-please renovate rulesets rumdl rust-ci rust-complexity rust-idioms rust-toolchain scaffold-check scorecard secrets security shell-scripts sync-labels telemetry upgrade zizmor
+        BUILTINS: actionlint actions-lock agent-policy agnix aislop audit-skill backlog-issue branch-skew cargo-deny checks-summary claude-settings codeql coderabbit commit-types conventional-commits ctxharness dependabot evaluated-projects gitignore hk inline-scripts issue-forms mise mise-ci no-cache-files pages plumber pr-agent pr-auto-rebase pr-conflict-label pr-issue pull-request-template release release-automerge release-bump release-please renovate rulesets rumdl rust-ci rust-complexity rust-idioms rust-toolchain scaffold-check scaffold-first scorecard secrets security shell-scripts sync-labels telemetry upgrade zizmor
     - name: Send the report with this job's OIDC token
       run: |
         bash .github/scripts/send-adoption-report.sh --send

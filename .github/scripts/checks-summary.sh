@@ -16,8 +16,8 @@
 #        PR_NUMBER  the pull request
 #        HEAD_SHA   the commit the finished run checked
 #        WORKFLOWS  the names of the workflows to read, separated by commas
-#        TOOLS      JSON by job or status name: a `hint` for the line, `report` true where the run page holds the tool's report,
-#                   and `status` true where the verdict is a commit status
+#        TOOLS      JSON by job or status name: a `hint` for the line, `look` in its place for a job that needs a look, `report`
+#                   true where the run page holds the tool's report, and `status` true where the verdict is a commit status
 #        GATE_TITLE set for a run of the gate, which has no pull request: "<name> for <sha>". HEAD_SHA and PR_NUMBER come from it
 
 set -euo pipefail
@@ -79,7 +79,8 @@ verdict="$(jq -c -s --argjson tools "$TOOLS" '
        elif .conclusion == "failure" or .conclusion == "error" or .conclusion == "timed_out" then "failed"
        elif .conclusion != "success" or any(.steps[]?; .name == "Needs a look" and .conclusion == "success") then "look"
        else "passed" end) as $state
-    | { name: (.name | gsub("[\\[\\]<>`@|#]"; "")), state: $state, hint: $tool.hint,
+    | { name: (.name | gsub("[\\[\\]<>`@|#]"; "")), state: $state,
+        hint: (if $state == "look" then ($tool.look // $tool.hint) else $tool.hint end),
         url: (if $tool.report then (.html_url | sub("/job/[0-9]+$"; "")) else .html_url end) }
   ]
   | { failed: map(select(.state == "failed")), look: map(select(.state == "look")),

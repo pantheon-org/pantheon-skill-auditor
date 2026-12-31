@@ -3,7 +3,8 @@
 # (continue-on-error): a provider outage or rate limit never turns this into a failing check, a run
 # that made no review ends with a warning, and a person makes every decision. The review step runs
 # only when a provider key is set as a repository secret; with none it posts a notice and stops.
-# Remove the secrets to turn it off.
+# Remove the secrets to turn it off. When CodeRabbit still comments beside it, one issue says how a
+# person removes that app's access.
 #
 # Runs on every change: every pull request gets the advisory review, and the bot sees
 # the documentation and config changes too.
@@ -93,3 +94,13 @@ jobs:
         PR_AGENT_PROVIDERS: openai/deepseek-v4.1-flash=opencode.ai openai/glm-5.4=opencode.ai gemini/gemini-3.5-flash=gemini mistral/mistral-small-2603=mistral cerebras/gpt-oss-120b=cerebras
         PR_AGENT_OUTCOME: ${{ steps.review.outcome }}
         PR_AGENT_REVIEW_REQUESTED: ${{ github.event_name == 'pull_request' || startsWith(github.event.comment.body, '/review') }}
+    - name: File an issue when CodeRabbit still has access
+      if: always() && steps.key.outputs.present == 'true'
+      continue-on-error: true
+      run: bash .github/scripts/coderabbit-access-issue.sh
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        PRIORITY_FIELD_ID: ${{ vars.PRIORITY_FIELD_ID }}
+        EFFORT_FIELD_ID: ${{ vars.EFFORT_FIELD_ID }}
