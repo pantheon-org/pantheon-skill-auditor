@@ -56,6 +56,9 @@ from.
 | `min-grade` | `B` | The lowest accepted grade |
 | `allow-dirs` | `evals` | Extra folders a skill may hold, separated by commas |
 | `base` | from the event | The commit or branch to compare with |
+| `save-audits` | `false` | `true` saves audits through a pull request, as described below |
+| `keep-audits` | `5` | How many saved audits to keep for each skill |
+| `token` | the workflow's token | The token that opens the audit pull request |
 | `version` | the action's own release | The release to install |
 | `sha256` | the published digest | The expected digest of the tarball for the runner's platform |
 
@@ -67,7 +70,54 @@ from.
 | `none` | never for a skill; it only reports |
 
 A skill with an invalid structure, or one that cannot be graded, fails under every value but `none`. The outputs are
-`results` (JSON, one object a skill), `regressed` and `lowest-grade`; they are set when the step fails too.
+`results` (JSON, one object a skill), `regressed`, `lowest-grade` and `audits-pull-request`; they are set when the step
+fails too.
+
+### Save audits over time
+
+With `save-audits: true`, the action keeps a history of each skill's score in your repository. When a score on the
+default branch differs from the last saved audit, it saves a new one in `<skill folder>/.audits/<date>/` and opens one
+pull request, or updates the one that is open. The pull request lists each changed skill with its old and new score and
+its score history, and its title says how many scores fell. When nothing changed, it opens nothing.
+
+```yaml
+name: Save skill audits
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+permissions: {}
+concurrency:
+  group: save-skill-audits
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pantheon-org/pantheon-skill-auditor@<commit sha>
+        with:
+          skills: .agents/skills
+          fail-on: none
+          save-audits: true
+```
+
+- It needs version 0.6.0 or later, the two write permissions above, and **Allow GitHub Actions to create and approve pull
+  requests** under Settings > Actions > General.
+- Keep the pull request workflow above as well. It writes nothing, so it also works for a fork, and it warns when a skill
+  scores below its last saved audit.
+- Workflows on a pull request opened with the workflow's own token wait for a person's approval. Pass an app's token as
+  `token` to avoid that.
+- A lower score is called a fall only when the same auditor version gave both scores. Otherwise the pull request names the
+  versions.
+- The action rewrites its own branch, `skill-audits/<default branch>`, so do not push to it.
+
+### Run the commands yourself
 
 To run the commands yourself, leave `skills` out. Pin the release with its digest to trust nothing but your own
 workflow file:

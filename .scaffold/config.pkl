@@ -27,6 +27,7 @@ options {
   localFiles {
     [".github/scripts/action-audit.sh"] = "the audit step of this repository's own action (action.yml)"
     [".github/scripts/action-install.sh"] = "the install step of this repository's own action (action.yml)"
+    [".github/scripts/action-save.sh"] = "the step of this repository's own action (action.yml) that saves audits"
     [".github/workflows/ci-action.yml"] = "tests this repository's own action on Linux and macOS; no Builtin tests a composite action"
   }
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }

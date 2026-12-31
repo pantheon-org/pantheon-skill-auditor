@@ -75,6 +75,22 @@ grade() {
     jq -er 'select(.grade and .total) | "\(.grade) \(.total) \(.maxTotal)"' || true
 }
 
+# cell <skill>: the name as code in Markdown.
+cell() {
+  local text="${1//|/\\|}"
+  printf '\140%s\140' "${text//\`/}"
+}
+
+# below_saved <skill>: how the score compares with the last saved audit, when it is lower.
+below_saved() {
+  { pantheon-skill-auditor check-stored "$root/$1" --repo-root "$root" --json || true; } | jq -r '
+    .[0] // empty | select(.storedTotal != null and .storedTotal > .currentTotal)
+    | "scores below its last saved audit, \(.storedGrade) (\(.storedTotal)) to \(.currentGrade) (\(.currentTotal))"
+      + (if .storedAuditorVersion == null then ". That audit does not record its auditor version, so a new version may be the cause."
+         elif .storedAuditorVersion != .currentAuditorVersion then ". The auditor changed too, from \(.storedAuditorVersion) to \(.currentAuditorVersion), so that may be the cause."
+         else "." end)' || true
+}
+
 fail_on="${FAIL_ON:-drop-below-floor}"
 case "$fail_on" in
   floor | drop | drop-below-floor | none) ;;
@@ -128,6 +144,7 @@ fi
 
 results="$(mktemp "$RUNNER_TEMP/results.XXXXXX")"
 rows="$(mktemp "$RUNNER_TEMP/rows.XXXXXX")"
+notes="$(mktemp "$RUNNER_TEMP/notes.XXXXXX")"
 failed=false
 regressed=false
 lowest=""
@@ -145,11 +162,18 @@ while IFS= read -r skill; do
     at_base=true
     read -r before before_total _ <<< "$(grade "$base_dir" "$skill")"
   fi
+  saved=""
+  [ ! -d "$skill/.audits" ] || saved="$(below_saved "$skill")"
   echo
   echo "::$token::"
   echo "::endgroup::"
   if [ "$at_base" = true ] && [ -z "$before" ]; then
     warning "$skill could not be graded on the base commit, so its grade was not compared."
+  fi
+
+  if [ -n "$saved" ]; then
+    warning "$skill: $saved"
+    echo "- $(cell "$skill"): $saved" >> "$notes"
   fi
 
   now_rank="$(rank "$now")"
@@ -206,11 +230,9 @@ while IFS= read -r skill; do
   elif [ "$at_base" = true ]; then
     change="not compared"
   fi
-  cell="${skill//|/\\|}"
-  cell="${cell//\`/}"
   status="$note"
   [ "$bad" = false ] || status="**failed**: $note"
-  echo "| \`$cell\` | ${before:+$before ($before_total)} | ${now:+$now ($total)} | $change | $status |" >> "$rows"
+  echo "| $(cell "$skill") | ${before:+$before ($before_total)} | ${now:+$now ($total)} | $change | $status |" >> "$rows"
 
   if [ -z "$lowest" ] || [ "$now_rank" -lt "$(rank "$lowest")" ]; then lowest="${now:-none}"; fi
   jq -cn --arg skill "$skill" --arg grade "$now" --arg total "$total" --arg before "$before" --arg before_total "$before_total" \
@@ -228,6 +250,10 @@ done < "$list"
   echo "|---|---|---|---|---|"
   cat "$rows"
   echo
+  if [ -s "$notes" ]; then
+    cat "$notes"
+    echo
+  fi
   echo "Graded by $(pantheon-skill-auditor --version). Fails on: \`$fail_on\`, with \`$min_grade\` as the lowest accepted grade."
 } >> "$GITHUB_STEP_SUMMARY"
 

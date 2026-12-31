@@ -20,6 +20,7 @@ setup() {
       echo "::error::from the skill"
       [ ! -e "$dir/warns" ] || exit 2
       [ ! -e "$dir/invalid" ] ;;
+    check-stored) cat "$2/.audits/finding" ;;
     evaluate)
       read -r grade total < "$2/SKILL.md"
       [ "$grade" != broken ] || { echo "cannot read" >&2; exit 1; }
@@ -232,4 +233,19 @@ from() {
   audit
   [ "$status" -eq 1 ]
   assert_output_has "has a line break in its name"
+}
+
+@test "says when a score is below the last saved audit, without failing for it" {
+  skill skills/one "B 115"
+  write_file skills/one/.audits/finding '[{"storedGrade":"A","storedTotal":130,"storedAuditorVersion":"0.6.0","currentGrade":"B","currentTotal":115,"currentAuditorVersion":"0.6.0"}]'
+  audit
+  [ "$status" -eq 0 ]
+  assert_output_has "::warning::skills/one: scores below its last saved audit, A (130) to B (115)."
+  assert_file_has "$GITHUB_STEP_SUMMARY" '- `skills/one`: scores below its last saved audit'
+  write_file skills/one/.audits/finding '[{"storedGrade":"A","storedTotal":130,"storedAuditorVersion":"0.5.9","currentGrade":"B","currentTotal":115,"currentAuditorVersion":"0.6.0"}]'
+  audit
+  assert_output_has "The auditor changed too, from 0.5.9 to 0.6.0"
+  write_file skills/one/.audits/finding '[{"storedGrade":"C","storedTotal":100,"currentGrade":"B","currentTotal":115}]'
+  audit
+  [[ "$output" != *"last saved audit"* ]]
 }
