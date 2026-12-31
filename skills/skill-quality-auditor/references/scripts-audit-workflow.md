@@ -18,7 +18,7 @@ Complete workflow for running automated skill quality audits. Covers setup, exec
 
 - Go 1.21+ (for building the binary)
 - Bun runtime (for TypeScript aggregation scripts)
-- Write access to `.context/audits/` directory
+- Write access to the skill folders: `--store` writes to `.audits/` in each one
 
 Build the binary once from the repo root:
 
@@ -37,7 +37,7 @@ skill-auditor evaluate <domain/skill-name> --json
 **Options:**
 
 - `--json` - Machine-readable JSON output
-- `--store` - Write results to `.context/audits/<skill>/YYYY-MM-DD/`
+- `--store` - Write results to `<skill folder>/.audits/YYYY-MM-DD/`
 - `--repo-root` - Explicit repo root (auto-detected if omitted)
 - `--base <ref>` - Also score the skill as it was at a git ref and report the delta (see [Audit against a git ref](#audit-against-a-git-ref))
 
@@ -52,7 +52,7 @@ skill-auditor batch <skill1> <skill2> [skill3...]
 **Options:**
 
 - `--json` - Machine-readable JSON array output
-- `--store` - Write each result to `.context/audits/<skill>/YYYY-MM-DD/`
+- `--store` - Write each result to `<skill folder>/.audits/YYYY-MM-DD/`
 - `--fail-below <grade>` - Exit 1 if any skill scores below this grade (e.g. `B+`)
 - `--base <ref>` - Also score each skill at a git ref and report the delta (see [Audit against a git ref](#audit-against-a-git-ref))
 
@@ -60,7 +60,7 @@ skill-auditor batch <skill1> <skill2> [skill3...]
 
 - Sequential evaluation with per-skill error isolation
 - Failure tracking and summary table
-- Audit results stored in `.context/audits/<skill-name>/YYYY-MM-DD/`
+- Audit results stored in `<skill folder>/.audits/YYYY-MM-DD/`
 - Exit code reflects failures (0 = all passed, 1 = some failed)
 
 **Output:** Summary table or JSON array
@@ -131,7 +131,7 @@ ls -1 skills/ | grep -E "^[a-z]+-" | cut -d- -f1 | sort -u
 skill-auditor batch $(find skills -name "SKILL.md" | sed 's|skills/||;s|/SKILL.md||') --store
 
 # Review stored results
-cat .context/audits/*/$(date +%Y-%m-%d)/audit.json | jq '.grade'
+find skills -path "*/.audits/$(date +%Y-%m-%d)/audit.json" -exec jq '.grade' {} +
 ```
 
 ### Phase 3: Duplication Analysis
@@ -207,7 +207,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: audit-reports
-          path: .context/audits/
+          path: skills/**/.audits/
+          include-hidden-files: true
 ```
 
 ### Pre-Merge Quality Gate
