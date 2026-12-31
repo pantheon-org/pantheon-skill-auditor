@@ -23,11 +23,60 @@ Until this repository has its own release, the latest is
 
 ## Use in a workflow
 
+The repository is also a GitHub Action. This workflow audits every skill in a folder on each pull request, and fails
+when a skill's grade falls below B, or a new skill starts below it:
+
+```yaml
+name: Audit skills
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pantheon-org/pantheon-skill-auditor@<commit sha>
+        with:
+          skills: .agents/skills
+```
+
+`contents: read` is the only permission it needs. In a private repository, set `fetch-depth: 0` on `actions/checkout`,
+so that the base commit is there to compare with. The job summary shows each skill's grade before and now. The action
+runs on Linux and macOS, x86_64 and arm64, and compares with the base of the pull request or the commit a push moved
+from.
+
+| Input | Default | What it does |
+|---|---|---|
+| `skills` | none | The skills to audit, one path a line: a skill, or a folder of skills. Without it, the action only installs the binary |
+| `fail-on` | `drop-below-floor` | What fails the step, as listed below |
+| `min-grade` | `B` | The lowest accepted grade |
+| `allow-dirs` | `evals` | Extra folders a skill may hold, separated by commas |
+| `base` | from the event | The commit or branch to compare with |
+| `version` | the action's own release | The release to install |
+| `sha256` | the published digest | The expected digest of the tarball for the runner's platform |
+
+| `fail-on` | Fails when |
+|---|---|
+| `drop-below-floor` | a grade is below `min-grade`, and it fell or there is no earlier grade |
+| `drop` | a grade is lower than on the base commit, wherever it lands |
+| `floor` | a grade is below `min-grade`, even if it did not change |
+| `none` | never for a skill; it only reports |
+
+A skill with an invalid structure, or one that cannot be graded, fails under every value but `none`. The outputs are
+`results` (JSON, one object a skill), `regressed` and `lowest-grade`; they are set when the step fails too.
+
+To run the commands yourself, leave `skills` out. Pin the release with its digest to trust nothing but your own
+workflow file:
+
 ```yaml
 - uses: pantheon-org/pantheon-skill-auditor@<commit sha>
   with:
-    version: "0.3.1"
-    sha256: "<sha-256 of the linux x86_64 tarball>"
+    version: "0.5.0"
+    sha256: "<sha-256 of the tarball for the runner's platform>"
 - run: pantheon-skill-auditor validate structure --allow-dirs=evals path/to/skill
 ```
 

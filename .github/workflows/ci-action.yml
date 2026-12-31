@@ -1,0 +1,73 @@
+# Runs this repository's own action (action.yml) on every platform it supports, with the
+# released binary it installs by default. The scripts behind it are unit tested in
+# tests/shell/; this checks that they work together on a real runner.
+#
+# Kept by hand: pantheon-scaffold has no Builtin that tests a composite action.
+name: 'CI: Action'
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    branches:
+    - main
+    paths:
+    - action.yml
+    - .github/scripts/action-*.sh
+    - .github/workflows/ci-action.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  action:
+    name: Action on ${{ matrix.runner }}
+    # A release pull request moves the default version to a release that is not published yet.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+        - ubuntu-latest
+        - ubuntu-24.04-arm
+        - macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Audit every skill in a folder
+      id: audit
+      uses: ./
+      with:
+        skills: skills
+    - name: Check what it reported
+      run: |
+        jq -e 'length == 1 and .[0].skill == "skills/skill-quality-auditor" and .[0].valid and (.[0].baseGrade != null)' <<< "$RESULTS"
+        [ "$REGRESSED" = false ]
+      env:
+        RESULTS: ${{ steps.audit.outputs.results }}
+        REGRESSED: ${{ steps.audit.outputs.regressed }}
+    - name: Commit a worse version of the skill
+      run: |
+        printf -- '---\nname: skill-quality-auditor\ndescription: Audits skills.\n---\n\n# Auditor\n' > skills/skill-quality-auditor/SKILL.md
+        git -c user.name=test -c user.email=test@example.com commit --quiet --all --message "worse"
+    - name: Audit the worse version
+      id: worse
+      continue-on-error: true
+      uses: ./
+      with:
+        skills: skills/skill-quality-auditor
+        fail-on: drop
+        base: HEAD~1
+    - name: Check that the drop failed the step
+      run: |
+        [ "$OUTCOME" = failure ]
+        [ "$REGRESSED" = true ]
+      env:
+        OUTCOME: ${{ steps.worse.outcome }}
+        REGRESSED: ${{ steps.worse.outputs.regressed }}

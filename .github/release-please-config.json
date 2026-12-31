@@ -20,6 +20,10 @@
           "type": "toml",
           "path": "/Cargo.lock",
           "jsonpath": "$.package[?(@.name.value=='pantheon-skill-auditor')].version"
+        },
+        {
+          "type": "generic",
+          "path": "/action.yml"
         }
       ]
     }
