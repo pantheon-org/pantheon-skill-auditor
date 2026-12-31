@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Propose a Builtin for pantheon-scaffold
+    url: https://github.com/pantheon-org/pantheon-scaffold/issues/new?template=propose-builtin.yml
+    about: For a check, workflow or tool that other repositories would use too. Opens a form in the pantheon-scaffold repository.

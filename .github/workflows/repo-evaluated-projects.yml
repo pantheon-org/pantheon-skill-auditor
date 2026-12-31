@@ -1,0 +1,41 @@
+# Reports which outside projects changed since they were last evaluated. An issue
+# that evaluates one keeps a "## Reviewed" table, and the last row holds the commit
+# reviewed. The script compares it with the project today and lists the changed ones
+# in one issue. It clones each project without its file contents and runs nothing
+# in it.
+#
+# Runs on 1 January, April, July and October, and by hand. GitHub can drop a
+# scheduled run, so it tries again on the 2nd and the 3rd; a quarter that has its
+# report is left alone, and a run by hand refreshes it. Turned on with
+# options.evaluatedProjects = true in the scaffold config.
+name: 'Repo: Evaluated projects'
+'on':
+  schedule:
+  - cron: 43 4 1-3 1,4,7,10 *
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  evaluated-projects:
+    name: Evaluated projects
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    timeout-minutes: 30
+    steps:
+    - name: Checkout scripts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: .github/scripts
+    - name: Compare the evaluated projects and report the changed ones
+      run: bash .github/scripts/evaluated-projects.sh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+        PRIORITY_FIELD_ID: ${{ vars.PRIORITY_FIELD_ID }}
+        EFFORT_FIELD_ID: ${{ vars.EFFORT_FIELD_ID }}
