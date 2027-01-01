@@ -64,7 +64,7 @@ pantheon-skill-auditor batch <skill1> <skill2> --repo-root <checkout> --base ori
 `--base <ref>` reads the whole skill folder (`SKILL.md`, `references/`, `evals/`, `assets/`) at the ref with `git show` into a temporary folder, scores it, scores the current tree, and reports the delta. The working tree is not touched, and `--store` still stores only the current result.
 
 - **Needs a checkout:** `--repo-root` must point at a git checkout. An installed copy of the skills is not a repository.
-- **Anywhere in the repository:** name a skill under `skills/` by its key, and any other by a path that starts with `./`, `../` or `/`, such as `./.agents/skills/demo`. Results name it by its path from the repository root.
+- **Anywhere in the repository:** name a skill under `skills/` by its key, and any other by a path that starts with `./`, `../` or `/`, such as `./path/to/skill`. Results name it by its path from the repository root.
 - **New skills:** a skill that does not exist at the ref is reported as `new` with no baseline. It is not an error.
 - **Bad refs:** a ref that does not resolve fails the whole run with a clear message. A ref that starts with `-` is rejected before it reaches git.
 - **Shallow clones:** the ref must be in the clone's history. In CI, fetch enough depth (`fetch-depth: 0`, or `git fetch --deepen=<n>`) before using `--base`.
