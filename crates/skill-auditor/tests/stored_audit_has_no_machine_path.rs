@@ -92,6 +92,25 @@ fn evaluate_still_records_the_relative_key() {
 }
 
 #[test]
+fn prune_audits_reaches_a_skill_outside_skills() {
+    let root = repo();
+    let skill = root.path().join(".agents/skills/demo");
+    for date in ["2026-01-01", "2026-02-01"] {
+        std::fs::create_dir_all(skill.join(".audits").join(date)).unwrap();
+    }
+    std::fs::write(skill.join("SKILL.md"), SKILL).unwrap();
+    let out = run(root.path(), &["prune-audits", "--keep", "1"]);
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("  .agents/skills/demo/.audits: kept 1, removed 1"),
+        "{text}"
+    );
+    assert!(!skill.join(".audits/2026-01-01").exists());
+    assert!(skill.join(".audits/2026-02-01").exists());
+}
+
+#[test]
 fn a_skill_outside_skills_is_named_by_its_path_from_the_repo_root() {
     for command in ["evaluate", "batch"] {
         let root = repo();

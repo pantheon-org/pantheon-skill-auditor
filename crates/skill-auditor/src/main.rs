@@ -87,7 +87,7 @@ enum Command {
         /// Emit JSON output.
         #[arg(long)]
         json: bool,
-        /// Persist result to skills/<domain>/<skill>/.audits/.
+        /// Persist result to <skill folder>/.audits/.
         #[arg(long)]
         store: bool,
         /// Repo root (auto-detected if empty).
@@ -123,7 +123,7 @@ enum Command {
         /// Emit JSON array output.
         #[arg(long)]
         json: bool,
-        /// Persist each result to skills/<domain>/<skill>/.audits/.
+        /// Persist each result to <skill folder>/.audits/.
         #[arg(long)]
         store: bool,
         /// Exit 1 if any skill scores below this grade (e.g. B+).
@@ -152,7 +152,7 @@ enum Command {
     },
     /// Detect duplication across skills (line-overlap or composite similarity).
     Duplication(DuplicationArgs),
-    /// Prune old audit snapshots under skills/**/.audits, keeping the most recent.
+    /// Prune old audit snapshots of every skill in the repository, keeping the most recent.
     PruneAudits(PruneAuditsArgs),
     /// Draft an aggregation plan for a skill family (skills sharing a prefix).
     PlanAggregation(PlanAggregationArgs),
@@ -174,7 +174,7 @@ struct PruneAuditsArgs {
     /// Number of snapshots to keep per skill.
     #[arg(long, default_value_t = prune::DEFAULT_KEEP)]
     keep: usize,
-    /// Audits root (defaults to `<repo-root>/skills`).
+    /// Prune only this audits folder (default: the `.audits/` of every skill in the repository).
     #[arg(long = "audits-dir")]
     audits_dir: Option<String>,
     /// Report what would be removed without deleting anything.
@@ -408,13 +408,13 @@ fn run_evaluate(
         .map_err(|e| format!("cannot determine repo root: {e}"))?;
     let base = resolve_base(&repo_root, repo_root_flag, base_flag)?;
     let skill_path = resolve_skill_path(skill_arg, &repo_root);
-    let skill_key = canonical_skill_key(&skill_path, &repo_root);
+    let location = locate_skill(&skill_path, &repo_root);
 
     let mut result = scorer::score(&skill_path).map_err(|e| format!("scoring failed: {e}"))?;
-    result.skill = recorded_name(&skill_key, &repo_root);
+    result.skill = location.name.clone();
 
     let comparison = match &base {
-        Some(base) => Some(compare_with_base(&repo_root, base, &skill_key, &result)?),
+        Some(base) => Some(compare_with_base(&repo_root, base, &location, &result)?),
         None => None,
     };
 
@@ -438,7 +438,7 @@ fn run_evaluate(
     }
 
     if store {
-        reporter::store(&repo_root, &skill_key, &result)
+        reporter::store(&repo_root, &location.store_key, &result)
             .map_err(|e| format!("store result: {e}"))?;
     }
 
@@ -472,7 +472,7 @@ fn run_check_stored(args: &[String], json: bool, repo_root_flag: Option<&str>) -
     let mut had_error = false;
     for arg in args {
         let skill_md = resolve_skill_path(arg, &repo_root);
-        let skill_key = canonical_skill_key(&skill_md, &repo_root);
+        let skill_key = locate_skill(&skill_md, &repo_root).name;
         let fresh = match scorer::score(&skill_md) {
             Ok(result) => result,
             Err(e) => {
@@ -535,7 +535,7 @@ fn run_batch(
     let mut entries: Vec<Entry> = Vec::with_capacity(args.len());
     for arg in args {
         let skill_path = resolve_skill_path(arg, &repo_root);
-        let skill_key = canonical_skill_key(&skill_path, &repo_root);
+        let location = locate_skill(&skill_path, &repo_root);
         match scorer::score(&skill_path) {
             Err(e) => entries.push(Entry {
                 arg: arg.clone(),
@@ -545,17 +545,15 @@ fn run_batch(
                 error: Some(e.to_string()),
             }),
             Ok(mut result) => {
-                // Name the skill by its repo-relative key, as `evaluate` does, so
-                // a stored audit never records the path of the checkout it ran in.
-                result.skill = recorded_name(&skill_key, &repo_root);
+                result.skill = location.name.clone();
                 if store {
-                    if let Err(e) = reporter::store(&repo_root, &skill_key, &result) {
+                    if let Err(e) = reporter::store(&repo_root, &location.store_key, &result) {
                         eprintln!("warning: store {arg}: {e}");
                     }
                 }
                 let (comparison, comparison_error) = match &base {
                     None => (None, None),
-                    Some(base) => match compare_with_base(&repo_root, base, &skill_key, &result) {
+                    Some(base) => match compare_with_base(&repo_root, base, &location, &result) {
                         Ok(c) => (Some(c), None),
                         Err(e) => (None, Some(e)),
                     },
@@ -644,14 +642,27 @@ fn resolve_base(
     baseline::resolve(repo_root, name).map(Some)
 }
 
-/// Score `skill_key` at the ref and compare it with `current`.
+/// Score the skill at the ref and compare it with `current`.
 fn compare_with_base(
     repo_root: &Path,
     base: &baseline::BaseRef,
-    skill_key: &str,
+    location: &SkillLocation,
     current: &AuditResult,
 ) -> std::result::Result<Comparison, String> {
-    let old = baseline::score_at_ref(repo_root, base, skill_key)?;
+    if location.git_dirs.is_empty() {
+        return Err(format!(
+            "skill {} is not inside {}, so it has no version at a ref",
+            location.name,
+            repo_root.display()
+        ));
+    }
+    let mut old = None;
+    for dir in &location.git_dirs {
+        old = baseline::score_at_ref(repo_root, base, dir, &location.name)?;
+        if old.is_some() {
+            break;
+        }
+    }
     Ok(baseline::compare(base, current.clone(), old))
 }
 
@@ -719,14 +730,14 @@ fn print_batch_table(entries: &mut [Entry]) {
 fn run_prune_audits(args: PruneAuditsArgs) -> std::result::Result<(), String> {
     // An explicit --audits-dir names the audits root directly (e.g. a single
     // skill's .audits/, or a pre-migration .context/audits/ tree), so it's
-    // pruned as-is. The default root is the whole skills/ tree, which holds
-    // far more than audits, so only its .audits/ subdirectories are touched.
-    let (audits_root, restrict_to_dot_audits) = match &args.audits_dir {
+    // pruned as-is. The default root is the whole repository, which holds far
+    // more than audits, so only the .audits/ folders of skills are touched.
+    let (audits_root, whole_repo) = match &args.audits_dir {
         Some(dir) => (PathBuf::from(dir), false),
         None => {
             let repo_root = resolve_repo_root(args.repo_root.as_deref())
                 .map_err(|e| format!("cannot determine repo root: {e}"))?;
-            (repo_root.join("skills"), true)
+            (repo_root, true)
         }
     };
 
@@ -735,8 +746,8 @@ fn run_prune_audits(args: PruneAuditsArgs) -> std::result::Result<(), String> {
         return Ok(());
     }
 
-    let plans = if restrict_to_dot_audits {
-        prune::prune_under_skills_root(&audits_root, args.keep, args.dry_run)
+    let plans = if whole_repo {
+        prune::prune_repo(&audits_root, args.keep, args.dry_run)
     } else {
         prune::prune(&audits_root, args.keep, args.dry_run)
     }
@@ -756,9 +767,14 @@ fn run_prune_audits(args: PruneAuditsArgs) -> std::result::Result<(), String> {
         );
     }
 
+    // A skill under skills/ is listed by its key, as the other commands name it.
+    let skills_root = audits_root.join("skills");
     let mut removed_total = 0;
     for p in &plans {
-        let rel = p.dir.strip_prefix(&audits_root).unwrap_or(&p.dir);
+        let rel = match p.dir.strip_prefix(&skills_root) {
+            Ok(rel) if whole_repo => rel,
+            _ => p.dir.strip_prefix(&audits_root).unwrap_or(&p.dir),
+        };
         let label = if rel.as_os_str().is_empty() {
             ".".to_string()
         } else {
@@ -1181,26 +1197,62 @@ fn print_uninstall_report(
     println!("\n{removed} {verb}, {absent} already absent, {failed} failed.");
 }
 
-/// Derive the `domain/skill-name` storage key from an absolute SKILL.md path
-/// by stripping `<repo_root>/skills/` and the trailing `/SKILL.md` (Go
-/// `canonicalSkillKey`).
-fn canonical_skill_key(skill_path: &Path, repo_root: &Path) -> String {
-    let prefix = repo_root.join("skills");
-    let prefix_str = format!("{}{}", prefix.to_string_lossy(), std::path::MAIN_SEPARATOR);
-    let path_str = skill_path.to_string_lossy();
-    let key = path_str.strip_prefix(&prefix_str).unwrap_or(&path_str);
-    let suffix = format!("{}SKILL.md", std::path::MAIN_SEPARATOR);
-    key.strip_suffix(&suffix).unwrap_or(key).to_string()
+/// How one skill is named, stored and looked up in git.
+struct SkillLocation {
+    /// What a result records: `domain/skill-name` under `skills/`, and the path
+    /// from the repo root elsewhere (`.` when the root is itself the skill). A
+    /// stored audit is committed, so this holds the path of a checkout only when
+    /// the skill is outside the repository.
+    name: String,
+    /// Where `reporter::store` puts the audit: `name` under `skills/`, and the
+    /// absolute skill folder elsewhere.
+    store_key: String,
+    /// The folders, from the repo root, that can hold the skill at a git ref:
+    /// the path as given, then the folder a symlink on it leads to, because git
+    /// stores a link and not what is behind it. Empty outside the repository.
+    git_dirs: Vec<String>,
 }
 
-/// The name a result records for a skill: its key, or its path from the repo
-/// root when it lives outside `skills/` and the key is therefore absolute. A
-/// stored audit is committed, so it must not hold the path of a checkout.
-fn recorded_name(skill_key: &str, repo_root: &Path) -> String {
-    Path::new(skill_key).strip_prefix(repo_root).map_or_else(
-        |_| skill_key.to_string(),
-        |p| p.to_string_lossy().into_owned(),
-    )
+fn locate_skill(skill_md: &Path, repo_root: &Path) -> SkillLocation {
+    let absolute = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
+    let dir = absolute(skill_md.parent().unwrap_or(skill_md));
+    let as_given = relative_dir(&dir, &absolute(repo_root));
+    let resolved = match (dir.canonicalize(), repo_root.canonicalize()) {
+        (Ok(dir), Ok(root)) => relative_dir(&dir, &root),
+        _ => None,
+    };
+    let mut git_dirs: Vec<String> = as_given.into_iter().chain(resolved).collect();
+    git_dirs.dedup();
+
+    let absolute_dir = dir.to_string_lossy().into_owned();
+    let (name, store_key) = match git_dirs.first() {
+        None => (absolute_dir.clone(), absolute_dir),
+        Some(rel) => match rel.strip_prefix("skills/") {
+            Some(key) => (key.to_string(), key.to_string()),
+            None if rel.is_empty() => (".".to_string(), absolute_dir),
+            None => (rel.clone(), absolute_dir),
+        },
+    };
+    SkillLocation {
+        name,
+        store_key,
+        git_dirs,
+    }
+}
+
+/// `dir` relative to `root` with `/` separators, or `None` when it is not
+/// plainly below it (`..` needs the real path first).
+fn relative_dir(dir: &Path, root: &Path) -> Option<String> {
+    let parts: Option<Vec<_>> = dir
+        .strip_prefix(root)
+        .ok()?
+        .components()
+        .map(|c| match c {
+            std::path::Component::Normal(part) => Some(part.to_string_lossy()),
+            _ => None,
+        })
+        .collect();
+    parts.map(|p| p.join("/"))
 }
 
 /// Convert a skill arg to an absolute path to SKILL.md (Go `resolveSkillPath`).

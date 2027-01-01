@@ -3,7 +3,7 @@
 //! Ports `prune-audits.sh`, reconciled to the Rust reporter's on-disk layout.
 //! The shell assumed `.context/audits/skill-audit/<date>/` with a `latest`
 //! symlink; the Rust reporter (see `reporter::store`) now writes
-//! `skills/<domain>/<skill>/.audits/<date>/`, next to the skill it audited.
+//! `<skill folder>/.audits/<date>/`, next to the skill it audited.
 //! This walks any depth and, for every directory that directly contains
 //! date-named snapshot subdirectories, keeps the `keep` most recent and removes
 //! the rest. ISO `YYYY-MM-DD` names sort lexicographically in date order, so
@@ -89,6 +89,45 @@ fn find_audit_dirs(dir: &Path, keep: usize, plans: &mut Vec<PrunePlan>) {
     }
 }
 
+/// Compute prune plans for every skill in the repository: the whole `skills/`
+/// tree as [`plan_under_skills_root`] does it, then the `.audits/` beside each
+/// `SKILL.md` elsewhere. The rest of a repository can hold an unrelated
+/// `.audits/`, so there only a folder next to a `SKILL.md` counts.
+pub fn plan_repo(repo_root: &Path, keep: usize) -> Vec<PrunePlan> {
+    let skills = repo_root.join("skills");
+    let mut plans = plan_under_skills_root(&skills, keep);
+    // `skills/` can be a link to, say, `.agents/skills/`. The walk below follows
+    // no link, so leave out the real folder or its audits are pruned twice.
+    let real_skills = match (skills.canonicalize(), repo_root.canonicalize()) {
+        (Ok(real), Ok(root)) => real.strip_prefix(root).ok().map(|rel| repo_root.join(rel)),
+        _ => None,
+    };
+    find_skill_audits(
+        repo_root,
+        real_skills.as_deref().unwrap_or(&skills),
+        keep,
+        &mut plans,
+    );
+    plans
+}
+
+/// Other checkouts inside this one (worktrees, submodules) and installed
+/// packages are not this repository's to prune.
+fn find_skill_audits(dir: &Path, done: &Path, keep: usize, plans: &mut Vec<PrunePlan>) {
+    if dir == done {
+        return;
+    }
+    let is_skill = dir.join("SKILL.md").is_file();
+    for (name, path) in subdirs(dir) {
+        match name.as_str() {
+            ".audits" if is_skill => walk(&path, keep, plans),
+            ".audits" | ".git" | "node_modules" => {}
+            _ if path.join(".git").exists() => {}
+            _ => find_skill_audits(&path, done, keep, plans),
+        }
+    }
+}
+
 fn walk(dir: &Path, keep: usize, plans: &mut Vec<PrunePlan>) {
     let children = subdirs(dir);
     let mut dates: Vec<String> = Vec::new();
@@ -134,6 +173,11 @@ pub fn prune_under_skills_root(
     dry_run: bool,
 ) -> std::io::Result<Vec<PrunePlan>> {
     apply(plan_under_skills_root(skills_root, keep), dry_run)
+}
+
+/// Execute the prune across a repository. See [`plan_repo`].
+pub fn prune_repo(repo_root: &Path, keep: usize, dry_run: bool) -> std::io::Result<Vec<PrunePlan>> {
+    apply(plan_repo(repo_root, keep), dry_run)
 }
 
 /// Delete each plan's `removed` snapshots unless `dry_run` is set. Returns the
@@ -251,6 +295,68 @@ mod tests {
         // even a real (non-dry-run) prune.
         prune_under_skills_root(root, 1, false).unwrap();
         assert!(root.join("domain/skill/fixtures/2026-01-01").exists());
+    }
+
+    const DATES: [&str; 2] = ["2026-01-01", "2026-02-01"];
+
+    /// A skill at `dir` with two snapshots.
+    fn mk_skill(root: &Path, dir: &str) {
+        for d in DATES {
+            mk_snapshot(root, &format!("{dir}/.audits"), d);
+        }
+        fs::write(root.join(dir).join("SKILL.md"), "").unwrap();
+    }
+
+    fn planned(root: &Path) -> Vec<PathBuf> {
+        plan_repo(root, 1)
+            .into_iter()
+            .map(|p| p.dir.strip_prefix(root).unwrap().to_path_buf())
+            .collect()
+    }
+
+    #[test]
+    fn plan_repo_finds_skills_wherever_they_are() {
+        let tmp = tempdir().unwrap();
+        for dir in ["skills/a/one", ".agents/skills/two", "three", "."] {
+            mk_skill(tmp.path(), dir);
+        }
+        let want = [
+            "skills/a/one/.audits",
+            ".agents/skills/two/.audits",
+            ".audits",
+            "three/.audits",
+        ];
+        let mut got = planned(tmp.path());
+        got.sort();
+        let mut want: Vec<PathBuf> = want.iter().map(PathBuf::from).collect();
+        want.sort();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn plan_repo_leaves_what_is_not_a_skill_of_this_repository() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        for d in DATES {
+            mk_snapshot(root, "finance/.audits", d); // no SKILL.md beside it
+        }
+        mk_skill(root, "node_modules/pkg/skill");
+        mk_skill(root, ".claude/worktrees/w/skills/one");
+        fs::write(root.join(".claude/worktrees/w/.git"), "gitdir: x").unwrap();
+        assert!(planned(root).is_empty(), "{:?}", planned(root));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_skills_folder_is_pruned_once() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        mk_skill(root, ".agents/skills/one");
+        std::os::unix::fs::symlink(".agents/skills", root.join("skills")).unwrap();
+        assert_eq!(prune_repo(root, 1, false).unwrap().len(), 1);
+        let audits = root.join(".agents/skills/one/.audits");
+        assert!(!audits.join(DATES[0]).exists());
+        assert!(audits.join(DATES[1]).exists());
     }
 
     #[test]
