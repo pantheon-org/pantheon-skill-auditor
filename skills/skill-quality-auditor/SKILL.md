@@ -5,17 +5,17 @@ description: "Evaluate, score, and remediate agent skill collections using a 9-d
 
 # Skill Quality Auditor
 
-Navigation hub for evaluating, maintaining, and improving skill quality with 9-dimension framework scoring.
+Navigation hub for scoring and improving skills.
 
 ## Prerequisites
 
-Every command below runs the `pantheon-skill-auditor` CLI, which ships this skill. Confirm it is on `PATH`:
+Every command uses the `pantheon-skill-auditor` CLI. Confirm it is on `PATH`:
 
 ```bash
 pantheon-skill-auditor --version
 ```
 
-If it is missing, install the latest release (macOS and Linux). There is no fallback without it.
+If it is missing, install the latest release (macOS and Linux). Do not estimate scores without it.
 
 ```bash
 curl -LsSf -o installer.sh https://github.com/pantheon-org/pantheon-skill-auditor/releases/latest/download/pantheon-skill-auditor-installer.sh
@@ -72,7 +72,6 @@ pantheon-skill-auditor duplication skills
 
 - Use scores as directional signals, not absolute truth.
 - Apply deterministic, reproducible checks over manual review.
-- Use threshold-based evaluation rather than relative comparisons.
 - Keep audit rules strict for safety and consistency; stay flexible elsewhere.
 
 ## Anti-Patterns (Summary)
