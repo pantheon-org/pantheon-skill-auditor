@@ -1,7 +1,9 @@
-//! D4 — Specification Compliance (max 17). Ported from `d4_specification.go`.
+//! D4 — Specification Compliance (weight 15). Ported from `d4_specification.go`.
+//! The checks add up to 14 and the two bonuses to 2, so a skill can reach 16.
 
 use super::agents::{find_agent_ref, find_harness_path};
 use super::bridge::ValidatorBridge;
+use super::d5_progressive_disclosure::is_reference_section_compliant;
 use super::helpers::{extract_frontmatter_field, remove_code_blocks};
 use super::{warn_diag, Diagnostic};
 use regex::Regex;
@@ -117,14 +119,7 @@ pub fn score(content: &str, skill_dir: &Path, b: &ValidatorBridge) -> (i32, Vec<
         }
     }
 
-    let mut last_h2 = "";
-    for line in content.split('\n') {
-        if let Some(rest) = line.strip_prefix("## ") {
-            last_h2 = rest;
-        }
-    }
-    let bullet_link_re = Regex::new(r"(?m)^- \[.+\]\(.+\)").expect("valid regex");
-    if last_h2.trim() == "References" && bullet_link_re.is_match(content) {
+    if is_reference_section_compliant(content) {
         bonus += 1;
     }
 
@@ -242,6 +237,17 @@ mod tests {
             .iter()
             .any(|d| d.dimension == "D4" && d.severity == "warning"));
         assert!(score <= 11);
+    }
+
+    #[test]
+    fn documented_reference_table_earns_the_bonus() {
+        let base = "---\ndescription: x\n---\n# Skill\n\n## References\n\n";
+        let table = "| Topic | Reference | When to Use |\n| --- | --- | --- |\n\
+                     | A | [A](https://example.com/a) | Doing A |\n";
+        let dir = tempdir().unwrap();
+        let (without, _) = score(base, dir.path(), &nil_bridge());
+        let (with, _) = score(&format!("{base}{table}"), dir.path(), &nil_bridge());
+        assert_eq!(with, without + 1);
     }
 
     #[test]

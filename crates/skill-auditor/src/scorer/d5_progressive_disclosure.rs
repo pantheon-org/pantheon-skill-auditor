@@ -104,16 +104,80 @@ fn score_by_lines(lines: i32, ref_count: i32, has_refs: bool) -> (i32, i32, i32,
     (score, lines, ref_count, has_refs)
 }
 
-/// True when `## References` is the last H2 and at least one bullet link is
-/// present (Go `isReferenceSectionCompliant`).
+/// True when `## References` is the last H2 and holds the documented table, or
+/// the skill has at least one bullet link (the only form Go's
+/// `isReferenceSectionCompliant` knew, still accepted so no skill loses a point).
 pub fn is_reference_section_compliant(content: &str) -> bool {
     let mut last_h2 = "";
+    let mut section = Vec::new();
     for line in content.split('\n') {
         if let Some(rest) = line.strip_prefix("## ") {
             last_h2 = rest;
+            section.clear();
+        } else {
+            section.push(line.trim());
         }
     }
-    last_h2.trim() == "References" && matches_regex(content, r"(?m)^- \[.+\]\(.+\)")
+    last_h2.trim() == "References"
+        && (has_reference_table(&section) || matches_regex(content, r"(?m)^- \[.+\]\(.+\)"))
+}
+
+/// True when `lines` hold at least one table row, every table has the columns
+/// Topic, Reference and When to Use, and every Reference cell is a link.
+fn has_reference_table(lines: &[&str]) -> bool {
+    let mut rows = 0;
+    let mut row_in_table = 0;
+    let mut in_fence = false;
+    for line in lines {
+        if line.starts_with("```") {
+            in_fence = !in_fence;
+        }
+        if in_fence || !line.starts_with('|') {
+            row_in_table = 0;
+            continue;
+        }
+        let cells = table_cells(line);
+        let valid = match row_in_table {
+            0 => {
+                cells.len() == 3
+                    && cells
+                        .iter()
+                        .zip(["Topic", "Reference", "When to Use"])
+                        .all(|(cell, want)| cell.eq_ignore_ascii_case(want))
+            }
+            1 => cells
+                .iter()
+                .all(|c| c.contains('-') && c.chars().all(|ch| "-: ".contains(ch))),
+            _ => {
+                rows += 1;
+                cells.len() == 3 && is_link(&cells[1])
+            }
+        };
+        if !valid {
+            return false;
+        }
+        row_in_table += 1;
+    }
+    rows > 0
+}
+
+/// True when `cell` is one markdown link, `[text](url)`.
+fn is_link(cell: &str) -> bool {
+    cell.strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(')'))
+        .and_then(|rest| rest.split_once("]("))
+        .is_some_and(|(text, url)| !text.is_empty() && !url.is_empty())
+}
+
+/// The trimmed cells of a table row. A `\|` is text, not a separator.
+fn table_cells(row: &str) -> Vec<String> {
+    let row = row.replace("\\|", "\u{0}");
+    let row = row.strip_prefix('|').unwrap_or(&row);
+    row.strip_suffix('|')
+        .unwrap_or(row)
+        .split('|')
+        .map(|cell| cell.trim().replace('\u{0}', "|"))
+        .collect()
 }
 
 #[cfg(test)]
@@ -200,6 +264,67 @@ mod tests {
         assert_eq!(score_by_tokens(1000, 120, 1, true).0, 13);
         assert_eq!(score_by_tokens(1400, 160, 1, true).0, 11);
         assert_eq!(score_by_tokens(2000, 200, 1, true).0, 10);
+    }
+
+    const TABLE: &str = "| Topic | Reference | When to Use |\n| --- | :---: | --- |\n\
+                         | A \\| B | [A](references/a.md) | Doing A |\n";
+
+    #[test]
+    fn reference_table_is_compliant() {
+        for section in [
+            TABLE.to_string(),
+            TABLE.replace('\n', "\r\n"),
+            format!("Load what you need.\n\n### One\n\n{TABLE}\n### Two\n\n{TABLE}"),
+        ] {
+            let content = format!("# Skill\n\n## References\n\n{section}");
+            assert!(is_reference_section_compliant(&content), "{content}");
+        }
+    }
+
+    #[test]
+    fn bullet_links_stay_compliant() {
+        let content = "# Skill\n\n## References\n\n- [A](references/a.md): doing A\n";
+        assert!(is_reference_section_compliant(content));
+    }
+
+    #[test]
+    fn other_reference_sections_are_not_compliant() {
+        let row = "| A | [A](references/a.md) | Doing A |";
+        for (why, content) in [
+            ("wrong heading", format!("## Resources\n\n{TABLE}")),
+            ("not last", format!("## References\n\n{TABLE}\n## More\n")),
+            (
+                "table elsewhere",
+                format!("## Use\n\n{TABLE}\n## References\n"),
+            ),
+            (
+                "missing column",
+                "## References\n\n| Topic | Reference |\n| --- | --- |\n| A | [A](a.md) |\n".into(),
+            ),
+            (
+                "bare path",
+                format!("## References\n\n{TABLE}| B | references/b.md | Doing B |\n"),
+            ),
+            (
+                "one bad table",
+                format!("## References\n\n{TABLE}\n| X |\n| --- |\n| y |\n"),
+            ),
+            (
+                "no rows",
+                format!("## References\n\n{TABLE}")
+                    .replace("| A \\| B | [A](references/a.md) | Doing A |\n", ""),
+            ),
+            (
+                "no delimiter row",
+                format!("## References\n\n| Topic | Reference | When to Use |\n{row}\n{row}\n"),
+            ),
+            (
+                "fenced example",
+                format!("## References\n\n```markdown\n{TABLE}```\n"),
+            ),
+        ] {
+            assert!(!is_reference_section_compliant(&content), "{why}");
+        }
     }
 
     #[test]

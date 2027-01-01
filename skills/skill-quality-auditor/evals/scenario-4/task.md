@@ -12,7 +12,7 @@ Current content of the anti-patterns section:
 - Don't use latest tags for actions
 ```
 
-Rewrite and expand this section to score D3: >=13/15. Follow the anti-pattern format used by this skill-quality-auditor.
+Rewrite and expand this section to score D3: >=9/15. Follow the anti-pattern format used by this skill-quality-auditor.
 
 ## Output Specification
 

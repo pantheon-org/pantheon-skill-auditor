@@ -45,6 +45,16 @@ impl Diagnostic {
     }
 }
 
+/// The most points the scorer can give for a dimension whose checks add up to
+/// less than its weight `max`; otherwise `max`.
+pub fn attainable_max(dimension: &str, max: i32) -> i32 {
+    match dimension {
+        "antiPatternQuality" => d3_anti_pattern::MAX_ATTAINABLE,
+        "evalValidation" => d9_eval_validation::MAX_ATTAINABLE,
+        _ => max,
+    }
+}
+
 fn err_diag(dimension: &str, message: &str) -> Diagnostic {
     Diagnostic {
         dimension: dimension.to_string(),
@@ -100,7 +110,8 @@ pub struct Result {
     /// Count of markdown files under `references/`.
     #[serde(rename = "referenceCount")]
     pub reference_count: i32,
-    /// Whether `## References` is the last H2 with a bullet link.
+    /// Whether `## References` is the last H2 and holds the documented table or
+    /// a bullet link.
     #[serde(rename = "referenceSectionCompliant")]
     pub reference_section_compliant: bool,
     /// Number of error diagnostics.

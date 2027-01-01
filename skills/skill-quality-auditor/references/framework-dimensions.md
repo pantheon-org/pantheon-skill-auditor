@@ -166,31 +166,34 @@ Write tests BEFORE implementation. The test defines the contract; implementation
 
 **Scoring:**
 
-- **13-15 points:** NEVER lists + concrete examples + consequences
-- **10-12 points:** Has most elements
-- **7-9 points:** Generic warnings
-- **0-6 points:** Missing or weak
+- **9-11 points:** NEVER lists + WHY + BAD and GOOD contrast (11 is the most the scorer gives)
+- **6-8 points:** Has most elements
+- **3-5 points:** Generic warnings
+- **0-2 points:** Missing or weak
 
 ### Components
 
-1. **NEVER Lists with WHY (5 points)**
+1. **NEVER Lists with WHY (7 points: 5 for more than 8 strong directives, 2 for `WHY:`)**
    - Explicit "NEVER do X because Y" statements
    - Not just "avoid" - use strong language
    - Example: "NEVER trust agent completion reports without verification"
 
-2. **Concrete Examples (5 points)**
+2. **Concrete Examples (2 points)**
    - Show bad code, not just descriptions
    - Side-by-side ❌ BAD / ✅ GOOD comparisons
    - Real-world scenarios
 
-3. **Consequences Explained (5 points)**
+3. **Anti-Patterns in the Instruction Inventory (2 points)**
+   - `evals/instructions.json` lists at least 5 of them (1 point for 3 or 4)
+
+4. **Consequences Explained (not scored)**
    - What breaks when anti-pattern used
    - Impact: security, performance, maintainability
    - Example: "Leads to SQL injection attacks"
 
 ### Example
 
-**✅ Strong Anti-Patterns (14/15):**
+**✅ Strong Anti-Patterns:**
 
 ```markdown
 ## Anti-Patterns
@@ -249,15 +252,15 @@ WHY: False positives waste hours debugging phantom issues
    *SKILL.md penalties (checked outside fenced code blocks):*
     - **No parent-escaping paths (-2 points):** SKILL.md must not use `../` references outside fenced code blocks. Skills are installed to arbitrary locations; parent paths break when the skill is not in its original repo.
     - **No absolute repo paths (-1 point):** SKILL.md must not reference `skills/X/Y/Z` or other hardcoded repository paths outside fenced code blocks. Cross-skill dependencies should use skill names, not file paths.
-    - **No repo-root directory references (-1 point):** SKILL.md must not reference `.context/`, `.agents/`, or other repo-root directories outside fenced code blocks.
+    - **No repo-root directory references (-1 point):** SKILL.md must not reference a path under the `.context` or `.agents` directory of a repository outside fenced code blocks.
 
    *scripts/ penalties (-1 per file with violation, cap -2 per category):*
     - **No absolute repo paths in scripts (-2 max):** Each script file referencing `skills/X/Y/Z` paths loses 1 point (capped at -2 total).
-    - **No repo-root directory references in scripts (-2 max):** Each script file referencing `.context/` or `.agents/` paths loses 1 point (capped at -2 total).
+    - **No repo-root directory references in scripts (-2 max):** Each script file referencing a path under `.context` or `.agents` loses 1 point (capped at -2 total).
 
    *references/ penalties (-1 per file with violation, cap -2 per category):*
     - **No absolute repo paths in references (-2 max):** Each reference file referencing `skills/X/Y/Z` paths loses 1 point (capped at -2 total).
-    - **No repo-root directory references in references (-2 max):** Each reference file referencing `.context/` or `.agents/` paths loses 1 point (capped at -2 total).
+    - **No repo-root directory references in references (-2 max):** Each reference file referencing a path under `.context` or `.agents` loses 1 point (capped at -2 total), also inside a code block. To name the directory itself, as here, leave out the trailing slash.
     - **WHY:** Skills must be fully self-contained. When installed via `npx skills add`, they land in arbitrary directories. Any reference to files outside the skill's own directory tree will break — whether in SKILL.md, scripts, or reference files.
     - **IMPACT:** Non-self-contained skills fail silently when installed outside their authoring repo.
 
@@ -280,7 +283,8 @@ WHY: False positives waste hours debugging phantom issues
 8. **References Section Format (bonus: +1 point)**
     - See the References Section Standard below.
     - **+1 point:** heading is exactly `## References`, it is the last H2 in SKILL.md, content is a Markdown table with `Topic | Reference | When to Use` columns, every `Reference` cell is a markdown link
-    - **0 points:** section missing when references exist, wrong heading name (e.g. `## Resources`, `## Quick Reference`), bullet list instead of table, bare URLs, plain-text paths, or missing required columns
+    - **Older form:** a bullet list of markdown links still earns the point, so that existing skills keep their score. Use the table in new work.
+    - **0 points:** section missing when references exist, wrong heading name (e.g. `## Resources`, `## Quick Reference`), bare URLs, plain-text paths, or missing required columns
     - **Omission without penalty:** skills with no `references/` directory and no external resources may omit the section entirely
     - **WHY:** A 3-column table forces authors to articulate what a reference covers and when an agent should load it — making references actionable rather than decorative
 
@@ -364,7 +368,7 @@ Sub-sections (H3 headings) are allowed to group rows by theme when a skill has m
 | --- | --- |
 | Heading | Exactly `## References` — no variants (`## Resources`, `## See Also`, etc.) |
 | Position | Last H2 section in the file |
-| Format | Markdown table with `Topic \| Reference \| When to Use` columns — no bullet lists, no bare URLs |
+| Format | Markdown table with `Topic \| Reference \| When to Use` columns; a bullet list of links is accepted but not recommended |
 | Reference column | Every cell in the `Reference` column MUST be a markdown link `[text](url)` |
 | Topic column | One-line description of what the referenced file or resource covers |
 | When to Use column | Concrete scenario that tells the agent when to load or consult the reference |
@@ -380,7 +384,9 @@ Sub-sections (H3 headings) are allowed to group rows by theme when a skill has m
 - https://example.com/docs
 ```
 
-Problems: wrong heading (`## Resources`), bullet list instead of table, bare path and bare URL.
+Problems: wrong heading (`## Resources`), bare path and bare URL.
+
+**⚠️ Accepted, not recommended (+1 bonus point):**
 
 ```markdown
 ## References
@@ -388,7 +394,7 @@ Problems: wrong heading (`## Resources`), bullet list instead of table, bare pat
 - [Error Patterns](references/error-patterns.md) — common failure modes
 ```
 
-Problems: bullet list format — table with Topic/Reference/When to Use is required.
+Nothing tells an agent when to load the file. Convert it to the table.
 
 **✅ Compliant (+1 bonus point):**
 
@@ -618,7 +624,7 @@ Too rigid - let has valid use cases.
 
 **Scoring:**
 
-- **17-20 points:** Complete evals with >=80% instruction coverage, >=3 valid scenarios
+- **17 points:** Complete evals with >=80% instruction coverage, >=3 valid scenarios (17 is the most the scorer gives)
 - **13-16 points:** Evals present with partial coverage or incomplete scenarios
 - **7-12 points:** Evals directory exists but missing key files
 - **1-6 points:** Minimal eval structure, no coverage data
@@ -645,7 +651,7 @@ Too rigid - let has valid use cases.
    - >= 3 scenarios with complete structure (task.md + criteria.json + capability.txt)
    - Each criteria.json sums to exactly 100
 
-5. **Criteria Quality (3 points)**
+5. **Criteria Quality (not scored, review by hand)**
    - 10+ checklist items per scenario
    - Binary yes/no criteria traceable to specific instructions
    - No instruction leakage in task.md
@@ -663,7 +669,7 @@ Write the scenarios in the layout that `eval-format.md` describes. Then run each
 
 ### Examples
 
-**High Eval Validation (19/20):**
+**High Eval Validation (17/20):**
 
 ```
 skill-name/evals/
@@ -677,7 +683,7 @@ skill-name/evals/
   scenario-4/
 ```
 
-**Low Eval Validation (4/20):**
+**Low Eval Validation (7/20):**
 
 ```
 skill-name/evals/
@@ -706,6 +712,8 @@ skill-name/
 | D8: Practical Usability | 15 | HIGH | Concrete examples |
 | D9: Eval Validation | 20 | HIGHEST | Runtime validation via eval scenarios |
 | **TOTAL** | **140** | | **A-grade = 126+** |
+
+The scorer gives at most 11 for D3 and 17 for D9. `framework-scoring-rubric.md` lists every real maximum.
 
 ## See Also
 

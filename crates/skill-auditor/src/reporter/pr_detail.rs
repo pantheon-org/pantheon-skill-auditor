@@ -3,7 +3,7 @@
 use super::remediation::gaps;
 use crate::scorer::{grade_rank, Result};
 
-/// How many dimensions each block lists, largest loss first.
+/// How many dimensions each block lists, most points available first.
 const MAX_DIMENSIONS: usize = 3;
 
 const REFERENCE_LINE: &str =
@@ -11,7 +11,7 @@ const REFERENCE_LINE: &str =
 
 /// Render one collapsed block per skill graded below A, worst score first
 /// (ties by path), within `budget` bytes. Each block lists the dimensions that
-/// lost the most points as `Name (score/max)`. No advice text is shown: the
+/// can gain the most points, as `Name (score/max)`. No advice text is shown: the
 /// auditor's advice is one fixed sentence per dimension and can contradict the
 /// skill it is attached to (for example asking for a `references/` directory
 /// the skill already has).
@@ -198,13 +198,13 @@ mod tests {
         let expected = "<details>\n\
 <summary><code>ci-cd/fluentbit/generator</code> B, 115/140</summary>\n\
 \n\
-- Anti-Pattern Quality (9/15)\n\
 - Progressive Disclosure (10/15)\n\
 - Mindset + Procedures (11/15)\n\
+- Practical Usability (11/15)\n\
 \n\
 </details>\n";
         assert_eq!(out, expected);
-        assert!(!out.contains("Practical Usability"), "fourth loss is cut");
+        assert!(!out.contains("Anti-Pattern"), "only 2 of its 6 can be won");
         assert!(!out.contains("NEVER"), "no advice text is shown");
     }
 
@@ -214,12 +214,12 @@ mod tests {
             "skills/x/y/SKILL.md",
             "B+",
             121,
-            &[("antiPatternQuality", 3), ("evalValidation", 2)],
+            &[("antiPatternQuality", 6), ("evalValidation", 5)],
         );
         let out = pr_detail(&[r], 40_000);
         assert_eq!(count(&out, "\n- "), 2);
-        assert!(out.contains("Anti-Pattern Quality (12/15)"));
-        assert!(out.contains("Eval Validation (18/20)"));
+        assert!(out.contains("Anti-Pattern Quality (9/15)"));
+        assert!(out.contains("Eval Validation (15/20)"));
     }
 
     #[test]

@@ -1,10 +1,15 @@
-//! D9 — Eval Validation (max 20). Ported from `d9_eval_validation.go`.
+//! D9 — Eval Validation (weight 20, at most [`MAX_ATTAINABLE`]). Ported from
+//! `d9_eval_validation.go`.
 
 use super::helpers::file_exists;
 use super::{err_diag, warn_diag, Diagnostic};
 use serde::Deserialize;
 use serde_json::Value;
 use std::path::Path;
+
+/// The most points the checks below add up to: directory 4, `instructions.json`
+/// 3, `summary.json` 3, coverage 3, scenarios 4.
+pub const MAX_ATTAINABLE: i32 = 17;
 
 #[derive(Deserialize)]
 struct InstrData {
@@ -104,10 +109,7 @@ pub fn score(evals_dir: &Path) -> (i32, Vec<Diagnostic>) {
         score += 2;
     }
 
-    if score > 20 {
-        score = 20;
-    }
-    (score, diags)
+    (score.min(MAX_ATTAINABLE), diags)
 }
 
 /// Parse a coverage percentage to an int, or -1 if unparseable (Go
@@ -295,7 +297,7 @@ mod tests {
             );
         }
         let (score, _) = score(evals);
-        assert_eq!(score, 17);
+        assert_eq!(score, MAX_ATTAINABLE);
     }
 
     #[test]
@@ -536,7 +538,7 @@ mod tests {
             );
         }
         let (score, diags) = score(evals);
-        assert_eq!(score, 17);
+        assert_eq!(score, MAX_ATTAINABLE);
         // The only diagnostic is the report-only note that no scenario has a
         // failure check; it never moves the score asserted above.
         assert_eq!(diags.len(), 1, "unexpected diagnostics: {diags:?}");
