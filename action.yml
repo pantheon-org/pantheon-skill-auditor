@@ -54,6 +54,20 @@ inputs:
       with the default token wait for a person's approval; an app token avoids that.
     required: false
     default: ${{ github.token }}
+  report-usage:
+    description: >
+      true tells pantheon-skill-auditor that this repository uses the action, at most
+      once a day and only from the default branch. The repository is then named on a
+      public page. The job summary shows the exact report. Needs the permission
+      id-token: write.
+    required: false
+    default: "false"
+  report-private-repository:
+    description: >
+      true agrees to name a private or internal repository on that public page.
+      Without it, the usage report of such a repository is refused.
+    required: false
+    default: "false"
   version:
     description: >
       Release version without the leading v. The default is the release that this
@@ -94,6 +108,7 @@ runs:
   using: composite
   steps:
     - name: Install pantheon-skill-auditor
+      id: install
       shell: bash
       env:
         VERSION: ${{ inputs.version }}
@@ -122,3 +137,20 @@ runs:
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         GH_TOKEN: ${{ inputs.token }}
       run: bash "$GITHUB_ACTION_PATH/.github/scripts/action-save.sh"
+    - name: Report the use of this action
+      # Also when a skill failed the audit, and when the action only installs the tool.
+      if: ${{ !cancelled() && inputs.report-usage == 'true' && steps.install.outcome == 'success' && (inputs.skills == '' || steps.audit.outputs.results != '') }}
+      continue-on-error: true
+      shell: bash
+      env:
+        RESULTS: ${{ steps.audit.outputs.results }}
+        ACTION_VERSION: "0.6.0" # x-release-please-version
+        FAIL_ON: ${{ inputs.fail-on }}
+        MIN_GRADE: ${{ inputs.min-grade }}
+        SAVE_AUDITS: ${{ inputs.save-audits }}
+        NAME_PRIVATE: ${{ inputs.report-private-repository }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GH_TOKEN: ${{ github.token }}
+        ENDPOINT: https://pantheon-scaffold-adoption.pantheon-ai-reporter.workers.dev
+        AUDIENCE: pantheon-skill-auditor-adoption
+      run: bash "$GITHUB_ACTION_PATH/.github/scripts/action-report.sh"

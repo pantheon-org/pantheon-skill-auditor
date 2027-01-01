@@ -14,6 +14,13 @@
 # in the repository's own action.yml.
 
 rules:
+  dangerous-triggers:
+    ignore:
+      # The usage reports arrive as comments, so the workflow has to run on
+      # `issue_comment`. It runs only for the reporter app's comments on one
+      # issue, reads the comment as data through `env:` and a file, and never
+      # checks out or runs code from it or from a pull request.
+      - repo-usage-reports.yml
   github-env:
     ignore:
       # action.yml writes the directory it installs the auditor into onto

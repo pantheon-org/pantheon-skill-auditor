@@ -8,6 +8,8 @@
 # themselves and GitHub Actions need not be allowed to open pull requests.
 # Needs the secret GH_APP_PRIVATE_KEY.
 #
+# Also reports this repository's own use of the action, as any other repository can.
+#
 # Kept by hand until the audit-skill Builtin of pantheon-scaffold can save audits
 # (https://github.com/pantheon-org/pantheon-scaffold/issues/1126).
 name: 'Repo: Save audits'
@@ -23,6 +25,7 @@ name: 'Repo: Save audits'
   workflow_dispatch: {}
 permissions:
   contents: read
+  id-token: write # only for report-usage
 concurrency:
   group: save-audits
   cancel-in-progress: false
@@ -51,4 +54,5 @@ jobs:
         # CI: Audit skill is the gate. This one only records.
         fail-on: none
         save-audits: true
+        report-usage: true
         token: ${{ steps.app-token.outputs.token }}
