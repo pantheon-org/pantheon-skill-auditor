@@ -49,7 +49,8 @@ fn main() {
 }
 
 /// Recursively collect every regular file under `dir`, keyed by its
-/// forward-slash path relative to `root`.
+/// forward-slash path relative to `root`. The saved audits in `.audits/` are
+/// this repository's own history, so they are left out.
 fn collect_files(root: &Path, dir: &Path, out: &mut BTreeMap<String, PathBuf>) {
     let entries = fs::read_dir(dir).expect("read skill directory");
     for entry in entries {
@@ -57,6 +58,9 @@ fn collect_files(root: &Path, dir: &Path, out: &mut BTreeMap<String, PathBuf>) {
         let path = entry.path();
         let file_type = entry.file_type().expect("stat skill entry");
         if file_type.is_dir() {
+            if entry.file_name() == ".audits" {
+                continue;
+            }
             collect_files(root, &path, out);
         } else if file_type.is_file() {
             let rel = path

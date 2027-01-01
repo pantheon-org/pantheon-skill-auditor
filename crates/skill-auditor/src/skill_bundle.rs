@@ -87,6 +87,16 @@ mod tests {
     }
 
     #[test]
+    fn bundle_leaves_out_the_saved_audits() {
+        let audits: Vec<_> = EMBEDDED_SKILL_FILES
+            .iter()
+            .map(|(rel, _)| *rel)
+            .filter(|rel| rel.split('/').any(|part| part == ".audits"))
+            .collect();
+        assert!(audits.is_empty(), "saved audits are embedded: {audits:?}");
+    }
+
+    #[test]
     fn materialise_writes_the_tree() {
         let tmp = tempfile::tempdir().unwrap();
         let skill_dir = materialise(tmp.path()).unwrap();

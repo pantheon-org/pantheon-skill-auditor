@@ -12,7 +12,7 @@ how it is installed.
   `src/scorer/` has one module per dimension (`d1_` to `d9_`). `tests/` holds the integration tests and
   `tests/golden-corpus/`.
 - `skills/skill-quality-auditor/`: the skill (`SKILL.md`, `AGENTS.md`, `references/`, `evals/`, `assets/`).
-  `crates/skill-auditor/build.rs` embeds it in the binary, so a change here changes the binary.
+  `crates/skill-auditor/build.rs` embeds it in the binary, except `.audits/`, so a change here changes the binary.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256, and audits the skills a
   workflow names, and can save the audits through a pull request. Its logic is in `.github/scripts/action-install.sh`,
   `.github/scripts/action-audit.sh` and `.github/scripts/action-save.sh`, which must work on bash 3.2.
