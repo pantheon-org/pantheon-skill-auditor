@@ -115,7 +115,7 @@ description: "..."        # Required. 150-300 chars. Include domain keywords + t
 - **WHY:** explains the underlying risk or failure mode
 - **BAD:** / **GOOD:** shows concrete code or config examples side-by-side
 - **Consequence:** states what breaks — security, reliability, maintainability
-- Minimum 3 anti-patterns for D3 score; 5+ for A-grade
+- More than 8 strong directives (NEVER, ALWAYS, MUST) in `SKILL.md` for the full D3 marker points
 
 ### References (Table Standard)
 

@@ -44,8 +44,8 @@ Complete scoring framework and threshold interpretation for skill quality assess
 ### Critical Success Factors
 
 1. **Knowledge Delta >=17/20**: Expert content with <10% redundancy
-2. **Eval Validation >=17/20**: Complete evals with >=80% instruction coverage
-3. **Anti-Patterns >=13/15**: Multiple NEVER statements with consequences
+2. **Eval Validation 17/20**: Complete evals with >=80% instruction coverage (17 is the most the scorer gives)
+3. **Anti-Patterns >=9/15**: NEVER statements with WHY and BAD/GOOD contrast (the scorer gives at most 11)
 4. **Progressive Disclosure >=13/15**: Navigation hub + references structure
 5. **Strong Activation**: Comprehensive description with trigger keywords
 

@@ -13,7 +13,26 @@ Detailed scoring methodology for the 9-dimension quality framework. Use this to 
 **Total Possible Score**: 140 points  
 **Passing Grade**: 105 points (75%)  
 **A-Grade Target**: 126 points (90%)  
-**Perfect Score**: 140 points (100%)
+**Highest Reachable Score**: 134 points
+
+### Real Maximum per Dimension
+
+A weight is what a dimension counts for in the 140 total. Some dimensions have checks that add up to less or more.
+
+| Dimension | Weight | Real maximum |
+| --- | ---: | ---: |
+| D1 Knowledge Delta | 20 | 20 |
+| D2 Mindset + Procedures | 15 | 15 |
+| D3 Anti-Pattern Quality | 15 | 11 |
+| D4 Specification Compliance | 15 | 16 |
+| D5 Progressive Disclosure | 15 | 15 |
+| D6 Freedom Calibration | 15 | 15 |
+| D7 Pattern Recognition | 10 | 10 |
+| D8 Practical Usability | 15 | 15 |
+| D9 Eval Validation | 20 | 17 |
+| Total | 140 | 134 |
+
+D4 reaches 16 only with both bonuses. `Remediation.md` offers points up to the real maximum, and never above the weight.
 
 ## Dimension-by-Dimension Scoring
 
@@ -53,16 +72,19 @@ Detailed scoring methodology for the 9-dimension quality framework. Use this to 
 
 | Score | Criteria |
 |-------|----------|
-| 13-15 | NEVER lists + concrete examples + consequences |
-| 10-12 | Has most elements |
-| 7-9 | Generic warnings |
-| 0-6 | Missing or weak |
+| 9-11 | NEVER lists + WHY + BAD and GOOD contrast |
+| 6-8 | Has most elements |
+| 3-5 | Generic warnings |
+| 0-2 | Missing or weak |
 
 **Component Breakdown:**
 
-- NEVER Lists with WHY: 5 points
-- Concrete Examples: 5 points
-- Consequences Explained: 5 points
+- Strong directives (NEVER, ALWAYS, MUST and similar) in `SKILL.md`: 5 points for more than 8, 3 for 5-8, 1 for 1-4
+- BAD and GOOD contrast: 2 points
+- `WHY:` explanation: 2 points
+- Anti-patterns in `evals/instructions.json`: 2 points for 5 or more, 1 for 3-4
+
+**Scorer maximum:** these add up to 11, so the other 4 points of the weight cannot be earned.
 
 ### D4: Specification Compliance (15 points)
 
@@ -91,7 +113,8 @@ Detailed scoring methodology for the 9-dimension quality framework. Use this to 
 
 - Script Language Portability: +1 (Python/TS/JS scripts present in `scripts/`)
 - References Section Format: +1 (heading exactly `## References`, last H2, Markdown table with `Topic | Reference | When to Use` columns, Reference column cells are markdown links)
-  - 0 if: wrong heading name, bullet list instead of table, bare URLs, plain-text paths, missing required columns, or section missing when references exist
+  - A bullet list of markdown links also earns it, so that older skills keep their score; use the table in new work
+  - 0 if: wrong heading name, bare URLs, plain-text paths, missing required columns, or section missing when references exist
   - Omission allowed without penalty when skill has nothing to reference
 
 ### D5: Progressive Disclosure (15 points)
@@ -158,7 +181,7 @@ Detailed scoring methodology for the 9-dimension quality framework. Use this to 
 
 | Score | Criteria |
 |-------|----------|
-| 17-20 | Complete evals, >=80% coverage, >=3 valid scenarios |
+| 17 | Complete evals, >=80% coverage, >=3 valid scenarios |
 | 13-16 | Evals present, partial coverage |
 | 7-12 | Evals directory exists, missing key files |
 | 0-6 | Minimal or no eval structure |
@@ -170,9 +193,8 @@ Detailed scoring methodology for the 9-dimension quality framework. Use this to 
 - Coverage Statistics (summary.json): 3 points
 - Coverage >= 80%: 3 points
 - Valid Scenarios (>=3 complete): 4 points
-- Criteria Quality (sum to 100): 3 points
 
-**Scorer maximum:** `pantheon-skill-auditor` does not yet score the Criteria Quality component, so the practical maximum for D9 is 17/20.
+**Scorer maximum:** these add up to 17, so the other 3 points of the weight cannot be earned. Review the quality of the criteria by hand.
 
 **Enrichment:** When `instructions.json` exists, D1 and D3 scores are enriched with instruction classification data (`why_given` distribution for D1, anti-pattern instruction count for D3).
 
@@ -215,7 +237,7 @@ For scores below A-grade, identify specific improvements needed.
 
 **High Knowledge Delta, Low Usability (18, 10)**: Expert content but lacks examples  
 **Low Knowledge Delta, High Usability (10, 14)**: Tutorial-heavy, needs expert focus  
-**Perfect Spec, Poor Content (15, 8)**: Great frontmatter, weak body  
+**Strong Spec, Poor Content (15, 8)**: Great frontmatter, weak body  
 **Balanced Scores (12-13 each)**: Consistent but not exceptional
 
 ## See Also

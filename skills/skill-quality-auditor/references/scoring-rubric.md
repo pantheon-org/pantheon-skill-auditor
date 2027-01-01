@@ -15,6 +15,8 @@
 | D9 Eval Validation | 20 | Runtime validation via eval scenarios |
 | Total | 140 | Overall score |
 
+The scorer gives at most 11 for D3 and 17 for D9. [The full rubric](framework-scoring-rubric.md) lists every real maximum.
+
 ## Grade Scale
 
 | Grade | Score Range | Assessment |

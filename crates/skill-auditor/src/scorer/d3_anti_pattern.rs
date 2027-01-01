@@ -1,4 +1,5 @@
-//! D3 — Anti-Pattern Quality (max 15). Ported from `d3_anti_pattern.go`.
+//! D3 — Anti-Pattern Quality (weight 15, at most [`MAX_ATTAINABLE`]). Ported
+//! from `d3_anti_pattern.go`.
 
 use super::bridge::ValidatorBridge;
 use super::helpers::{count_pattern, matches_regex};
@@ -7,6 +8,10 @@ use regex::Regex;
 use serde::Deserialize;
 use serde_json::Value;
 use std::path::Path;
+
+/// The most points the checks below add up to: strong markers 5, BAD and GOOD 2,
+/// `WHY:` 2, `instructions.json` 2.
+pub const MAX_ATTAINABLE: i32 = 11;
 
 #[derive(Deserialize)]
 struct InstrData {
@@ -97,7 +102,7 @@ pub fn score(content: &str, skill_dir: &Path, b: &ValidatorBridge) -> (i32, Vec<
         }
     }
 
-    score = score.clamp(0, 15);
+    score = score.clamp(0, MAX_ATTAINABLE);
     (score, diags)
 }
 
@@ -157,6 +162,28 @@ mod tests {
         let (score, diags) = score(content, dir.path(), &nil_bridge());
         assert!(diags.is_empty());
         assert!(score >= 2);
+    }
+
+    #[test]
+    fn every_check_together_gives_the_attainable_maximum() {
+        let dir = tempdir().unwrap();
+        let evals = dir.path().join("evals");
+        fs::create_dir_all(&evals).unwrap();
+        let instr = r#"{"type":"anti-pattern"}"#;
+        fs::write(
+            evals.join("instructions.json"),
+            format!(r#"{{"instructions":[{}]}}"#, [instr; 5].join(",")),
+        )
+        .unwrap();
+        let b = ValidatorBridge {
+            content: Some(ContentReport {
+                strong_markers: 9,
+                ..Default::default()
+            }),
+            structure: None,
+        };
+        let (score, _) = score("NEVER x. WHY: y. BAD: x GOOD: z", dir.path(), &b);
+        assert_eq!(score, MAX_ATTAINABLE);
     }
 
     #[test]

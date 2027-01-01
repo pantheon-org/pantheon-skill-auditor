@@ -12,7 +12,9 @@ Requirements for achieving A-grade (≥126/140) on quality evaluation. Use this 
 
 **Minimum Score**: 126/140 (90%)  
 **Target Score**: 133/140 (95%) for A+  
-**Perfect Score**: 140/140 (100%)
+**Highest Reachable Score**: 134/140
+
+The dimension minimums below add up to 118, so an A also needs 8 more points from any of them.
 
 ## Dimension Requirements for A-Grade
 
@@ -51,7 +53,9 @@ Requirements for achieving A-grade (≥126/140) on quality evaluation. Use this 
 - [ ] Use case examples provided
 - [ ] Non-applicable scenarios listed
 
-### D3: Anti-Pattern Quality (≥13/15)
+### D3: Anti-Pattern Quality (≥9/15)
+
+The scorer gives at most 11.
 
 **Requirements:**
 
@@ -62,7 +66,7 @@ Requirements for achieving A-grade (≥126/140) on quality evaluation. Use this 
 
 **Checklist:**
 
-- [ ] At least 3 NEVER statements
+- [ ] More than 8 strong directives (NEVER, ALWAYS, MUST) in `SKILL.md`
 - [ ] Each NEVER has WHY explanation
 - [ ] Code examples for anti-patterns
 - [ ] Consequences articulated
@@ -176,7 +180,9 @@ skill-name/
 └── AGENTS.md (optional)
 ```
 
-### D9: Eval Validation (>=17/20)
+### D9: Eval Validation (17/20)
+
+The scorer gives at most 17. It does not check the last two items of the checklist.
 
 **Requirements:**
 

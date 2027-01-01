@@ -3,7 +3,7 @@
 //! the skill cannot go stale without anyone noticing.
 
 use regex::Regex;
-use skill_auditor::scorer::grade;
+use skill_auditor::scorer::{attainable_max, grade, score_with_date};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -206,4 +206,53 @@ fn documented_grades_match_the_scorer() {
         }
     }
     assert!(seen > 3, "found only {seen} graded scores");
+}
+
+/// The `(weight, real maximum)` the rubric states for each dimension, D1 first.
+fn documented_maximums() -> Vec<(i32, i32)> {
+    let rubric = read(&skill_dir().join("references/framework-scoring-rubric.md"));
+    let row = Regex::new(r"(?m)^\| D[1-9] [^|]+\| (\d+) \| (\d+) \|$").expect("valid regex");
+    row.captures_iter(&rubric)
+        .map(|c| (c[1].parse().expect("weight"), c[2].parse().expect("max")))
+        .collect()
+}
+
+#[test]
+fn the_rubric_states_each_real_maximum() {
+    let rows = documented_maximums();
+    assert_eq!(rows.len(), 9);
+    for (i, key) in [(2, "antiPatternQuality"), (8, "evalValidation")] {
+        let (weight, max) = rows[i];
+        assert_eq!(max, attainable_max(key, weight), "{key}");
+    }
+    assert_eq!(rows.iter().map(|r| r.0).sum::<i32>(), 140);
+}
+
+#[test]
+fn documented_targets_for_an_a_are_reachable() {
+    let maximums = documented_maximums();
+    let standards = read(&skill_dir().join("references/framework-quality-standards.md"));
+    let target = Regex::new(r"(?m)^### D([1-9]): .+ \((?:≥|>=)?(\d+)/\d+\)$").expect("valid regex");
+    let mut seen = 0;
+    let mut sum = 0;
+    for c in target.captures_iter(&standards) {
+        let dimension: usize = c[1].parse().expect("dimension");
+        let points: i32 = c[2].parse().expect("points");
+        assert!(points <= maximums[dimension - 1].1, "{}", &c[0]);
+        seen += 1;
+        sum += points;
+    }
+    assert_eq!(seen, 9);
+    assert!(standards.contains(&format!("add up to {sum}")), "sum {sum}");
+    assert!(maximums.iter().map(|r| r.1).sum::<i32>() >= 126);
+}
+
+#[test]
+fn the_skill_follows_the_rules_it_documents() {
+    let result = score_with_date(&skill_dir().join("SKILL.md"), "2026-07-22").expect("score");
+    assert!(result.reference_section_compliant);
+    let repo_root_dir = Regex::new(r"\.(context|agents)/").expect("valid regex");
+    for (file, text) in docs() {
+        assert!(!repo_root_dir.is_match(&text), "{file} loses a D4 point");
+    }
 }
