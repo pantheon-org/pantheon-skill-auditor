@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/pantheon-org/pantheon-skill-auditor/compare/v0.5.0...v0.6.0) (2027-01-01)
+
+
+### Features
+
+* **action:** audit skills from the action ([#138](https://github.com/pantheon-org/pantheon-skill-auditor/issues/138)) ([81045e9](https://github.com/pantheon-org/pantheon-skill-auditor/commit/81045e93f398d69476033d0b281da1926fdeaed0))
+* **action:** save audits through a pull request and flag score drops ([#141](https://github.com/pantheon-org/pantheon-skill-auditor/issues/141)) ([a000768](https://github.com/pantheon-org/pantheon-skill-auditor/commit/a00076851866ff3f2ed2d9498c2786dc8288abe6))
+* **evaluate:** record the auditor version in stored audits ([#132](https://github.com/pantheon-org/pantheon-skill-auditor/issues/132)) ([958dd70](https://github.com/pantheon-org/pantheon-skill-auditor/commit/958dd7092146172c1d8551a0919fc7fe330a2b71))
+
 ## [0.5.0](https://github.com/pantheon-org/pantheon-skill-auditor/compare/v0.4.0...v0.5.0) (2026-11-28)
 
 
