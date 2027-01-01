@@ -1,6 +1,6 @@
 # Skill Audit — skill-quality-auditor
 
-**Grade:** A (126/140)
+**Grade:** A (127/140)
 
 ## Dimension Scores
 
@@ -9,7 +9,7 @@
 | Knowledge Delta | 19 | 20 |
 | Mindset + Procedures | 14 | 15 |
 | Anti-Pattern Quality | 11 | 15 |
-| Specification Compliance | 12 | 15 |
+| Specification Compliance | 13 | 15 |
 | Progressive Disclosure | 13 | 15 |
 | Freedom Calibration | 15 | 15 |
 | Pattern Recognition | 10 | 10 |
