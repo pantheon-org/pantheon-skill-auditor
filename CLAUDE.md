@@ -41,6 +41,7 @@ and the cargo-dist `.github/workflows/release.yml`. `.github/scripts/tag-release
 Renovate skips the rendered workflows, so their action pins move with `upgrade`. It also ignores
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
 `dist generate`. `hk.pkl` takes the shared hook steps from `.github/hk.shared.pkl`.
+The linter exceptions of `.github/workflows/repo-usage-reports.yml` come from `.scaffold/presets/usage-reports.pkl`.
 
 Before adding CI, tooling or scripts, follow this rule:
 

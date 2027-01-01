@@ -2,6 +2,7 @@
 amends "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/Config.pkl"
 
 import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/Builtins.pkl"
+import "presets/usage-reports.pkl" as usageReports
 
 options {
   ecosystem = "rust"
@@ -49,10 +50,12 @@ workflows {
   ["upgrade-scaffold"] = Builtins.upgradeWorkflow(options)
 }
 
-files {
+presets { "presets/usage-reports.pkl" }
+
+files = usageReports.apply(new Mapping {
   ...Builtins.standardFiles(options)
   ...Builtins.baseFiles(options)
   ...Builtins.toolingFiles(options)
   ...Builtins.miseFiles(options)
   ...Builtins.hkFiles(options)
-}
+})
