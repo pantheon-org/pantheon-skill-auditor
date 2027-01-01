@@ -16,14 +16,20 @@ how it is installed.
   `crates/skill-auditor/tests/bundled_skill_docs.rs` fails when its docs name a command, flag, reference or grade that the
   binary does not have.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256, and audits the skills a
-  workflow names, and can save the audits through a pull request. Its logic is in `.github/scripts/action-install.sh`,
-  `.github/scripts/action-audit.sh` and `.github/scripts/action-save.sh`, which must work on bash 3.2.
+  workflow names, can save the audits through a pull request and can report its use. Its logic is in
+  `.github/scripts/action-install.sh`, `.github/scripts/action-audit.sh`, `.github/scripts/action-save.sh` and
+  `.github/scripts/action-report.sh`, which must work on bash 3.2.
   `.github/workflows/ci-action.yml` runs the first two on Linux and macOS.
 - `.github/workflows/`: CI. `.github/workflows/ci-testing.yml` is the source of truth for what must pass.
   `.github/workflows/ci-audit-skill.yml` audits the skill with a released binary, installed through `action.yml`. All but
-  `.github/workflows/release.yml`, `.github/workflows/ci-action.yml` and `.github/workflows/repo-save-audits.yml` are
-  rendered by the scaffold (see "Rendered files"). The last one saves the skill's audits in `.audits/` through a pull
-  request; do not write them by hand.
+  `.github/workflows/release.yml`, `.github/workflows/ci-action.yml`, `.github/workflows/repo-save-audits.yml` and
+  `.github/workflows/repo-usage-reports.yml` are rendered by the scaffold (see "Rendered files").
+  `.github/workflows/repo-save-audits.yml` saves the skill's audits in `.audits/` through a pull request; do not write
+  them by hand.
+- Usage reports: a repository that sets `report-usage` sends the fields of `.github/usage-report.schema.json` to the
+  verifier in `pantheon-org/pantheon-scaffold`, which comments on the pinned "Adoption reports" issue here.
+  `.github/workflows/repo-usage-reports.yml` and `.github/scripts/usage-page.sh` keep them on the `adoption-data` branch
+  and rewrite that issue. Never edit, rename or close it. A new field goes in the schema first.
 - `.scaffold/config.pkl`: the pantheon-scaffold configuration. `.scaffold/manifest.json` records what it rendered.
 - `.context/`: gitignored working state. Never commit it.
 
@@ -37,6 +43,7 @@ and the cargo-dist `.github/workflows/release.yml`. `.github/scripts/tag-release
 Renovate skips the rendered workflows, so their action pins move with `upgrade`. It also ignores
 `actions/upload-artifact` and `actions/download-artifact`: set their commits in `dist-workspace.toml`, then run
 `dist generate`. `hk.pkl` takes the shared hook steps from `.github/hk.shared.pkl`.
+The linter exceptions of `.github/workflows/repo-usage-reports.yml` come from `.scaffold/presets/usage-reports.pkl`.
 
 Before adding CI, tooling or scripts, follow this rule:
 

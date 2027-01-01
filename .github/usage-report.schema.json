@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pantheon-org/pantheon-skill-auditor/blob/main/.github/usage-report.schema.json",
+  "title": "Usage report",
+  "description": "What a repository that sets report-usage says about itself. Built by .github/scripts/action-report.sh; .github/scripts/usage-page.sh reads this file to check each report, and understands only the keywords used here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "action_version",
+    "auditor_version",
+    "skills",
+    "fail_on",
+    "min_grade",
+    "save_audits"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "enum": [1] },
+    "repository": {
+      "description": "owner/name. The reporting service checks it against GitHub's own token for the job.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}/[A-Za-z0-9._-]{1,100}$"
+    },
+    "action_version": {
+      "description": "The release the action belongs to.",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z.+-]{1,40}$"
+    },
+    "auditor_version": {
+      "description": "The release that graded the skills, which the version input can change.",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z.+-]{1,40}$"
+    },
+    "skills": {
+      "description": "How many skills were audited. 0 when the action only installs the tool.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "fail_on": { "type": "string", "enum": ["drop-below-floor", "drop", "floor", "none"] },
+    "min_grade": { "type": "string", "enum": ["A+", "A", "B+", "B", "C+", "C", "D", "F"] },
+    "save_audits": { "type": "boolean", "enum": [true, false] },
+    "name_private_repository": {
+      "description": "Present when a repository that is not public agrees to be named on the public page.",
+      "type": "boolean",
+      "enum": [true]
+    }
+  }
+}

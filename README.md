@@ -59,6 +59,8 @@ from.
 | `save-audits` | `false` | `true` saves audits through a pull request, as described below |
 | `keep-audits` | `5` | How many saved audits to keep for each skill |
 | `token` | the workflow's token | The token that opens the audit pull request |
+| `report-usage` | `false` | `true` tells us that your repository uses the action, as described below |
+| `report-private-repository` | `false` | `true` agrees to name a private repository in that report |
 | `version` | the action's own release | The release to install |
 | `sha256` | the published digest | The expected digest of the tarball for the runner's platform |
 
@@ -116,6 +118,36 @@ jobs:
 - A lower score is called a fall only when the same auditor version gave both scores. Otherwise the pull request names the
   versions.
 - The action rewrites its own branch, `skill-audits/<default branch>`, so do not push to it.
+
+### Tell us you use it
+
+With `report-usage: true`, the action sends us a small report, so we know whom a change to the scores affects and which
+versions are still in use. It is off by default. **When you turn it on, your repository is named on a public page**, the
+pinned [Adoption reports](https://github.com/pantheon-org/pantheon-skill-auditor/issues/147) issue.
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+```
+
+Add `id-token: write` to the permissions the job already has. The job uses it to prove which repository it is, so there
+is no secret to set.
+
+| Sent | Never sent |
+|---|---|
+| The name of the repository | The names of your skills |
+| The versions of the action and the auditor | Grades and scores |
+| How many skills were audited | The contents of any file |
+| `fail-on`, `min-grade`, and whether `save-audits` is on | Commits, authors and every other input |
+
+- The job summary shows the exact report before it is sent. Its fields are listed in
+  [usage-report.schema.json](.github/usage-report.schema.json), and a report with any other field is refused.
+- It is sent from the default branch only, on a push, a schedule or a run by hand, and never from a pull request. One
+  report a day is kept.
+- A report that cannot be sent is a warning. It never fails the audit.
+- A private or internal repository is refused, unless `report-private-repository: true` agrees to name it.
+- To stop, remove the input. To be taken off the page as well, open an issue.
 
 ### Run the commands yourself
 
