@@ -11,3 +11,8 @@ paths:
       - 'shellcheck reported issue in this script: SC2086:.+'
       # SC2129: individual redirects to one file instead of a grouped block.
       - 'shellcheck reported issue in this script: SC2129:.+'
+  # actionlint 1.7.12 does not know `queue`, which keeps usage reports that arrive together.
+  # Remove this when the pinned actionlint accepts it.
+  .github/workflows/repo-usage-reports.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

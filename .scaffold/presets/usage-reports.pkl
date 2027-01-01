@@ -1,0 +1,33 @@
+// The linter exceptions that our own .github/workflows/repo-usage-reports.yml needs, added to the rendered linter configs.
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/GenFiles.pkl"
+import "package://github.com/pantheon-org/pantheon-scaffold/releases/download/v0.13.6/pantheon-scaffold@0.13.6::sha256:b93e2e82baa57744ca1fe8842a4783fb7340c4befe94a16d8709bedc44ec897f#/Presets.pkl"
+
+local actionlintEntry = """
+    # actionlint 1.7.12 does not know `queue`, which keeps usage reports that arrive together.
+    # Remove this when the pinned actionlint accepts it.
+    .github/workflows/repo-usage-reports.yml:
+      ignore:
+        - 'unexpected key "queue" for "concurrency" section'
+
+  """
+
+local zizmorEntry = """
+  rules:
+    dangerous-triggers:
+      ignore:
+        # The usage reports arrive as comments, so the workflow has to run on
+        # `issue_comment`. It runs only for the reporter app's comments on one
+        # issue, reads the comment as data through `env:` and a file, and never
+        # checks out or runs code from it or from a pull request.
+        - repo-usage-reports.yml
+
+  """
+
+/// Stops the render when the text to extend is gone, so the exception cannot be lost in silence.
+local function insertRule(content: String): String =
+  if (content.contains("\nrules:\n")) content.replaceFirst("rules:\n", zizmorEntry)
+  else throw("preset: .github/zizmor.yml has no 'rules:' line to add the usage-reports exception to")
+
+function apply(files: Mapping<String, GenFiles.GenFile>): Mapping<String, GenFiles.GenFile> =
+  let (linted = Presets.amendFile(files, ".github/actionlint.yaml", (f) -> (f) { content = f.content + actionlintEntry }))
+    Presets.amendFile(linted, ".github/zizmor.yml", (f) -> (f) { content = insertRule(f.content) })

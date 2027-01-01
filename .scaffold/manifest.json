@@ -67,7 +67,7 @@
     },
     ".github/actionlint.yaml": {
       "class": "owned",
-      "hash": "259aa4a13718f5a9e723761cd73947322a0c5f4c5e2f9d9e84cec2b146101843",
+      "hash": "c17851b1a53a43cb6cd96c0ab3a51a0249e086c07915a697e5343f61532af837",
       "builtins": [
         "actionlint"
       ]
@@ -579,7 +579,7 @@
     },
     ".github/zizmor.yml": {
       "class": "owned",
-      "hash": "c6d5c745b3513fb1438711f41a11380a5496469abd26de94dc2311e01ee66fac",
+      "hash": "795d9306143e02a96932161f61cd77b9e59402ca95267f1003139e74b464345e",
       "builtins": [
         "zizmor"
       ]
@@ -704,5 +704,8 @@
         "shell-scripts"
       ]
     }
+  },
+  "presets": {
+    "presets/usage-reports.pkl": "bcba56460c9d58c1c44f2322c095c9d5341593a6da601fb286150c58da05b9fb"
   }
 }

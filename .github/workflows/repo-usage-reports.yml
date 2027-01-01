@@ -1,0 +1,91 @@
+# Keeps the usage reports of this repository's action and shows them on the pinned
+# "Adoption reports" issue.
+#
+# A repository that sets report-usage sends its report to the service described in
+# https://github.com/pantheon-org/pantheon-scaffold/blob/main/docs/adoption.md, which
+# checks GitHub's OIDC token of the sending job and posts one comment here as its app.
+# This workflow runs only for that app's comments on that issue. Anyone may report, so a
+# comment is data: it reaches the script through the environment and a file, and is
+# refused unless it fits .github/usage-report.schema.json.
+#
+# The newest report of each repository is kept on the adoption-data branch, with the page
+# in its README.md. Every comment is then deleted, kept or not.
+#
+# Kept by hand: the scaffold's receiver is for its own reports.
+name: 'Repo: Usage reports'
+'on':
+  issue_comment:
+    types:
+    - created
+permissions: {}
+concurrency:
+  group: usage-reports
+  cancel-in-progress: false
+  # Many repositories report at the same hour. Without this, GitHub keeps one waiting run
+  # and cancels it for the next.
+  queue: max
+jobs:
+  receive:
+    name: Keep a usage report
+    if: >-
+      github.event.comment.user.login == 'pantheon-scaffold-reporter[bot]'
+      && github.event.comment.user.type == 'Bot'
+      && github.event.issue.title == 'Adoption reports'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DATA: data
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Open the data branch
+      run: |
+        if git ls-remote --exit-code --heads origin adoption-data > /dev/null; then
+          git fetch --no-tags --depth=1 origin adoption-data
+          git worktree add -B adoption-data data FETCH_HEAD
+        else
+          git worktree add --orphan -b adoption-data data
+        fi
+    - name: Check the report and build the page
+      id: receive
+      run: |
+        printf '%s\n' "$COMMENT_BODY" > comment.md
+        TODAY="$(date -u +%F)"
+        export TODAY
+        # A refused report is the sender's fault, so it does not fail this workflow.
+        if bash .github/scripts/usage-page.sh receive comment.md; then
+          bash .github/scripts/usage-page.sh render > page.md
+          cp page.md data/README.md
+          echo "kept=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::A usage report was refused."
+        fi
+      env:
+        COMMENT_BODY: ${{ github.event.comment.body }}
+    - name: Push the data branch
+      if: steps.receive.outputs.kept == 'true'
+      working-directory: data
+      run: |
+        git add --all
+        git diff --cached --quiet && exit 0
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet --message "chore: keep a usage report"
+        git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:adoption-data
+    - name: Show the page on the issue
+      if: steps.receive.outputs.kept == 'true'
+      run: |
+        # GitHub refuses a description of more than 65,536 characters.
+        head -c 60000 page.md > body.md
+        gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -F body=@body.md --silent
+        gh issue pin "$ISSUE" --repo "$GITHUB_REPOSITORY" || echo "::warning::Could not pin the issue."
+      env:
+        ISSUE: ${{ github.event.issue.number }}
+    - name: Delete the comment
+      if: always()
+      run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT"
+      env:
+        COMMENT: ${{ github.event.comment.id }}
