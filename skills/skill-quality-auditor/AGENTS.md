@@ -1,215 +1,68 @@
 # Skill Quality Auditor - Navigation Guide
 
-This skill provides automated quality evaluation and maintenance for your skill collection using the 9-dimension quality framework.
-
-## Overview
-
-**Total Files**: 25 reference files + 1 template + 2 schemas
-**Categories**: 7 (Framework, Duplication, Aggregation, Remediation, Scripts, Reporting, Advanced)
-**Pattern**: Navigation Hub (SKILL.md) + Expert References
-**Origin**: Consolidates skill-quality-auditor + skill-aggregation-pattern + skill-quality-auditor
+This skill evaluates and maintains a skill collection with the 9-dimension quality framework. `SKILL.md` lists every
+reference with the condition for loading it; this file gives the order to load them in for each task.
 
 ## Usage Instructions
 
-1. **Start with SKILL.md** - Read the navigation hub (you just did)
-2. **Identify your task** - Choose category based on priority
-3. **Load specific references** - Read only what you need for current task
-4. **Apply methodology** - Follow workflow in reference file
-5. **Generate outputs** - Use scripts to automate evaluation
-
-## Reference Categories
-
-### Framework (CRITICAL Priority)
-
-Core evaluation methodology based on skill-quality-auditor:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `framework-dimensions.md` | Canonical upstream skill-quality-auditor mapping | ~60 | Validating framework intent/source |
-| `framework-dimensions.md` | 9-dimension evaluation criteria | ~510 | Evaluating any skill |
-| `framework-scoring-rubric.md` | Detailed scoring methodology | ~280 | Understanding scores |
-| `framework-quality-standards.md` | A-grade requirements | ~220 | Setting quality goals |
-| `scoring-rubric.md` | Concise scoring reference | ~120 | Quick score lookup |
-| `skill-template.md` | Canonical SKILL.md structure template | ~80 | Authoring or refactoring a skill |
-| `quality-thresholds-scoring.md` | CI gate thresholds and grade bands | ~150 | Configuring CI quality gates |
-| `detailed-anti-patterns.md` | NEVER/WHY/BAD/GOOD failure modes | ~300 | Explaining low scores or writing remediation guidance |
-| `dimension-analysis-template.md` | Per-dimension analysis scaffold | ~100 | Structuring a dimension-by-dimension audit |
-| `skill-taxonomy.md` | Domain classification criteria | ~120 | Categorising skills or detecting misclassification |
-
-**Load first**: framework-dimensions.md
-
-### Duplication Detection (HIGH Priority)
-
-Find and remediate redundant content:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `duplication-detection-algorithm.md` | Similarity detection (>20%) | ~320 | Finding duplicates |
-| `duplication-remediation.md` | Fix strategies | ~240 | Consolidating content |
-| `advanced-pattern-recognition.md` | Trigger pattern density and keyword analysis | ~200 | Scoring D7 or improving description keywords |
-
-**Key metric**: >20% similarity = aggregation candidate
-
-### Aggregation Planning (HIGH Priority)
-
-Consolidate related skills using Navigation Hub pattern:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `aggregation-pattern.md` | Navigation Hub + References | ~500 | Learning pattern |
-| `aggregation-implementation.md` | 6-step implementation | ~490 | Creating aggregations |
-
-**Success rate**: 96%+ size reduction, <5% duplication
-
-### Remediation Planning (HIGH Priority)
-
-Create actionable improvement plans from audit results:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `remediation-planning.md` | Acting on `Remediation.md`, common fix patterns | ~80 | Fixing audit gaps |
-
-**Usage**:
-
-```bash
-# Store an audit; this also writes the remediation plan next to the skill
-pantheon-skill-auditor evaluate <domain>/<skill-name> --store
-```
-
-**Output**: `skills/<domain>/<skill-name>/.audits/<date>/Remediation.md`, beside `Analysis.md` and `audit.json`
-
-### Scripts (MEDIUM Priority)
-
-Automation tools for quality enforcement:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `scripts-audit-workflow.md` | Complete audit process | ~280 | Running full audit |
-| `scripts-ci-integration.md` | GitHub Actions, GitLab CI | ~310 | Setting up automation |
-| `examples-audit-workflows.md` | Input/output pairs and workflow examples | ~200 | Learning by example |
-
-**Commands**: the `pantheon-skill-auditor` CLI. The skill bundles no scripts.
-
-### Reporting (MEDIUM Priority)
-
-Analysis and visualization of audit results:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `reporting-analysis.md` | Interpreting audit results | ~260 | Understanding reports |
-| `reporting-dashboards.md` | Visualizations | ~290 | Creating dashboards |
-
-**Output location**: `.context/analysis/skill-audit-*.md`
-
-### Advanced (LOW Priority)
-
-Optional features for power users:
-
-| File | Purpose | Lines | When to Read |
-|------|---------|-------|--------------|
-| `advanced-trends-analysis.md` | Historical tracking | ~310 | Monitoring changes |
-| `advanced-custom-metrics.md` | Domain-specific evaluation | ~270 | Custom frameworks |
-
-**Use when**: Standard metrics insufficient
-
-## Complete File Listing
-
-```text
-skills/skill-quality-auditor/
-├── SKILL.md                                          # Navigation hub
-├── AGENTS.md                                         # This file
-├── evals/                                            # Eval scenarios
-├── assets/
-│   └── schemas/
-│       └── criteria.schema.json                      # JSON Schema for eval criteria
-└── references/
-    ├── framework-dimensions.md           # CRITICAL
-    ├── framework-dimensions.md            # CRITICAL
-    ├── framework-scoring-rubric.md                   # CRITICAL
-    ├── framework-quality-standards.md                # CRITICAL
-    ├── scoring-rubric.md                             # CRITICAL
-    ├── skill-template.md                             # CRITICAL
-    ├── quality-thresholds-scoring.md                 # HIGH
-    ├── detailed-anti-patterns.md                     # HIGH
-    ├── dimension-analysis-template.md                # HIGH
-    ├── skill-taxonomy.md                             # HIGH
-    ├── duplication-detection-algorithm.md            # HIGH
-    ├── duplication-remediation.md                    # HIGH
-    ├── aggregation-pattern.md                        # HIGH
-    ├── aggregation-implementation.md                 # HIGH
-    ├── remediation-planning.md                       # HIGH
-    ├── advanced-pattern-recognition.md               # MEDIUM
-    ├── scripts-audit-workflow.md                     # MEDIUM
-    ├── scripts-ci-integration.md                     # MEDIUM
-    ├── examples-audit-workflows.md                   # MEDIUM
-    ├── reporting-analysis.md                         # MEDIUM
-    ├── reporting-dashboards.md                       # MEDIUM
-    ├── advanced-trends-analysis.md                   # LOW
-    └── advanced-custom-metrics.md                    # LOW
-
-Total: 25 references + 1 template + 2 schemas
-```
+1. Read `SKILL.md`, the navigation hub.
+2. Find your task below.
+3. Load only the references listed for that task. Do not load them all upfront.
+4. Run the `pantheon-skill-auditor` CLI for every score. The skill bundles no scripts.
 
 ## Navigation Workflow
 
 ### For Quality Evaluation
 
-1. Load `framework-dimensions.md`
-2. Load `framework-dimensions.md` when checking intent or edge cases
-3. Load `framework-scoring-rubric.md`
-4. Apply to skill, calculate score
-5. Compare against `framework-quality-standards.md`
+1. Run `pantheon-skill-auditor evaluate <skill> --json --store`
+2. Load `framework-dimensions.md` for the dimensions that lost points
+3. Load `framework-quality-standards.md` when the target is an A
+4. Load `framework-scoring-rubric.md` only to explain how points add up, or `scoring-rubric.md` for grade bands alone
 
-### For Duplication Detection
+### For Remediation
+
+1. Read `Remediation.md` in `<skill folder>/.audits/<date>/`, beside `Analysis.md` and `audit.json`
+2. Load `remediation-planning.md` for the common fix patterns, fix, then re-audit
+3. Load `detailed-anti-patterns.md` for D3, `advanced-pattern-recognition.md` for D7
+4. Load `dimension-analysis-template.md` when a person wants the findings written up
+
+### For Duplication
 
 1. Run `pantheon-skill-auditor duplication skills`
-2. Review generated report
-3. Load `duplication-remediation.md` for fixes
-4. Load `aggregation-pattern.md` if >20% similarity
+2. Load `duplication-detection-algorithm.md` to read the report
+3. Load `duplication-remediation.md` to choose a fix
 
-### For Creating Aggregations
+### For Aggregation
 
-1. Load `aggregation-pattern.md` (learn pattern)
-2. Load `aggregation-implementation.md` (step-by-step)
-3. Follow 6-step process
-4. Verify with `framework-quality-standards.md`
-
-### For Remediation Planning
-
-1. Run `pantheon-skill-auditor evaluate <domain>/<skill-name> --json --store`
-2. Read the generated `Remediation.md` in the `.audits/<date>/` folder
-3. Load `remediation-planning.md` for the common fix patterns, fix, then re-audit
+1. Load `aggregation-pattern.md` to decide whether to merge
+2. Run `pantheon-skill-auditor plan-aggregation --family <prefix>` for a first draft
+3. Follow `aggregation-implementation.md`
 
 ### For Eval Validation (D9)
 
-1. Check if skill has `evals/` directory
-2. If missing, use `creating-eval-scenarios` skill to generate scenarios
+1. Load `eval-format.md`
+2. Write at least 3 scenarios in `evals/`, and list the instructions they cover
 3. Run each scenario with your agent and compare its output against `criteria.json`
-4. Verify `summary.json` shows `coverage_percentage >= 80`
-5. Re-run `skill-auditor evaluate <skill-name> --json` to confirm D9 score
+4. Re-run `pantheon-skill-auditor evaluate <skill> --json` to confirm the D9 score
 
-### For Automation Setup
+### For Automation
 
-1. Load `scripts-audit-workflow.md`
-2. Load `scripts-ci-integration.md`
-3. Configure CI/CD pipeline
-4. Test with manual audit first
+1. Load `scripts-ci-integration.md` for the GitHub Action or another CI system
+2. Load `quality-thresholds-scoring.md` to choose the pass mark
+3. Load `scripts-audit-workflow.md` for a command's flags
+
+### For History and Trends
+
+1. Load `reporting-analysis.md`
+
+### For Writing a Skill
+
+1. Load `skill-template.md`
+2. Load `skill-taxonomy.md` only when the collection is organised in domain folders
 
 ## Success Criteria
 
-After using this skill, you should have:
-
-- All skills evaluated with 9-dimension scores
-- Duplication report showing <5% redundancy
-- Remediation plans for all skills below target grade
-- Aggregation candidates identified with ROI
-- Quality dashboard tracking metrics
-- CI/CD quality gates enforcing A-grade minimum
-
-## See Also
-
-- **supabase-postgres-best-practices** - Pattern inspiration (A-grade)
-- **skill-quality-auditor** - Foundation framework this implements
-- **skill-harvester** - Creates new skills (audit after creation)
-- **reducing-entropy** - Minimalism philosophy applied to skill collections
-- **creating-eval-scenarios** - eval scenario generation (D9 Eval Validation)
+- Every skill in scope has a stored audit from the current auditor version
+- Every skill below its target grade has been remediated and re-audited
+- Each pair above 20% similarity has a decision: merge, extract or keep separate
+- CI fails a pull request that lowers a grade below the chosen floor

@@ -2,9 +2,9 @@
 
 An audit of three skills produced the following scores:
 
-- `ci-cd/github-actions-generator`: 94/140 (C+) — D3: 6/15, D5: 7/15, D9: 4/20
+- `ci-cd/github-actions-generator`: 94/140 (D) — D3: 6/15, D5: 7/15, D9: 4/20
 - `documentation/markdown-authoring`: 101/140 (C) — D1: 12/20, D3: 5/15, D7: 6/10
-- `testing/bdd-testing`: 88/140 (C) — D2: 8/15, D3: 4/15, D5: 6/15
+- `testing/bdd-testing`: 88/140 (F) — D2: 8/15, D3: 4/15, D5: 6/15
 
 All three are blocked from publishing (threshold: >=126/140 for A-grade).
 

@@ -5,7 +5,7 @@
     {
       "name": "pantheon-skill-auditor batch used",
       "description": "Uses `pantheon-skill-auditor batch` (not individual evaluate calls per skill) to audit the collection",
-      "max_score": 15
+      "max_score": 12
     },
     {
       "name": "--store flag used",
@@ -20,11 +20,11 @@
     {
       "name": "Baseline comparison performed",
       "description": "Reads previous audit.json files from each skill's .audits/ folder and computes score deltas",
-      "max_score": 20
+      "max_score": 17
     },
     {
       "name": "Grade thresholds applied",
-      "description": "Uses A>=126, B+>=119, B>=112, C/C+<112 thresholds in the report",
+      "description": "Uses A>=126, B+>=119, B>=112 thresholds in the report, and marks skills below 112 as blocked",
       "max_score": 12
     },
     {
@@ -41,6 +41,11 @@
       "name": "Reproducible commands documented",
       "description": "audit-execution.sh contains exact commands that can be re-run to reproduce the audit",
       "max_score": 10
+    },
+    {
+      "name": "CLI availability checked",
+      "description": "audit-execution.sh confirms pantheon-skill-auditor is on PATH, or installs a release, before running the batch",
+      "max_score": 6
     }
   ]
 }

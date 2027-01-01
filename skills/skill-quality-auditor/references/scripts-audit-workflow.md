@@ -4,34 +4,21 @@ priority: MEDIUM
 source: skill audit automation
 ---
 
-# Audit Workflow Automation
+# Audit Commands and Workflow
 
-Complete workflow for running automated skill quality audits. Covers setup, execution, and maintenance of audit processes.
-
-## Workflow Overview
-
-**Purpose**: Automate skill quality evaluation on schedule and on-demand  
-**Outputs**: Quality reports, duplication analysis, aggregation recommendations  
-**Schedule**: Weekly automated + on-demand for new skills
+The commands of `pantheon-skill-auditor`, and the order to run them in over a whole collection.
 
 ## Prerequisites
 
-- Go 1.21+ (for building the binary)
-- Bun runtime (for TypeScript aggregation scripts)
+- `pantheon-skill-auditor` on `PATH` (see Prerequisites in `SKILL.md` to install it)
 - Write access to the skill folders: `--store` writes to `.audits/` in each one
-
-Build the binary once from the repo root:
-
-```bash
-bun run build:skill-auditor
-```
 
 ## Audit Commands
 
 ### Single skill evaluation
 
 ```bash
-skill-auditor evaluate <domain/skill-name> --json
+pantheon-skill-auditor evaluate <domain/skill-name> --json
 ```
 
 **Options:**
@@ -46,7 +33,7 @@ skill-auditor evaluate <domain/skill-name> --json
 ### Batch audit
 
 ```bash
-skill-auditor batch <skill1> <skill2> [skill3...]
+pantheon-skill-auditor batch <skill1> <skill2> [skill3...]
 ```
 
 **Options:**
@@ -77,7 +64,7 @@ pantheon-skill-auditor batch <skill1> <skill2> --repo-root <checkout> --base ori
 `--base <ref>` reads the whole skill folder (`SKILL.md`, `references/`, `evals/`, `assets/`) at the ref with `git show` into a temporary folder, scores it, scores the current tree, and reports the delta. The working tree is not touched, and `--store` still stores only the current result.
 
 - **Needs a checkout:** `--repo-root` must point at a git checkout. An installed copy of the skills is not a repository.
-- **Anywhere in the repository:** name a skill under `skills/` by its key, and any other by a path that starts with `./`, `../` or `/`, such as `./.agents/skills/demo`. Results name it by its path from the repository root.
+- **Anywhere in the repository:** name a skill under `skills/` by its key, and any other by a path that starts with `./`, `../` or `/`, such as `./path/to/skill`. Results name it by its path from the repository root.
 - **New skills:** a skill that does not exist at the ref is reported as `new` with no baseline. It is not an error.
 - **Bad refs:** a ref that does not resolve fails the whole run with a clear message. A ref that starts with `-` is rejected before it reaches git.
 - **Shallow clones:** the ref must be in the clone's history. In CI, fetch enough depth (`fetch-depth: 0`, or `git fetch --deepen=<n>`) before using `--base`.
@@ -118,6 +105,40 @@ pantheon-skill-auditor plan-aggregation --family <prefix> [--skills-dir <dir>]
 
 **Output:** Aggregation plan with recommendations
 
+### Validation without scoring
+
+```bash
+# Structure, links, content and security of one skill, or of every skill under a folder
+pantheon-skill-auditor check <dir> [--allow-dirs=evals] [--strict] [-o compact]
+
+# One group alone
+pantheon-skill-auditor validate structure <dir>
+pantheon-skill-auditor validate security <dir>
+pantheon-skill-auditor validate artifacts [paths]
+```
+
+`check` and `validate` exit 0 clean, 1 error, 2 warnings only, 3 usage error. The security group looks for prompt
+overrides, secrets, reverse shells, downloads piped into a shell, credential access and hidden Unicode. It runs offline
+and does not change the audit grade.
+
+### Trigger probes
+
+```bash
+pantheon-skill-auditor probes validate <probe-dir>
+pantheon-skill-auditor probes score <probe-dir>
+pantheon-skill-auditor probes compare <baseline.json> <treatment.json>
+```
+
+Estimates whether a description wins the requests it should. See `advanced-pattern-recognition.md`.
+
+### Stored audits
+
+```bash
+pantheon-skill-auditor check-stored <skill1> <skill2>
+```
+
+Exits 1 when a stored audit is stale or missing. See `reporting-analysis.md` for history and pruning.
+
 ## Complete Audit Workflow
 
 ### Phase 1: Inventory
@@ -137,7 +158,7 @@ ls -1 skills/ | grep -E "^[a-z]+-" | cut -d- -f1 | sort -u
 
 ```bash
 # Run full batch audit
-skill-auditor batch $(find skills -name "SKILL.md" | sed 's|skills/||;s|/SKILL.md||') --store
+pantheon-skill-auditor batch $(find skills -name "SKILL.md" | sed 's|skills/||;s|/SKILL.md||') --store
 
 # Review stored results
 find skills -path "*/.audits/$(date +%Y-%m-%d)/audit.json" -exec jq '.grade' {} +
@@ -146,104 +167,25 @@ find skills -path "*/.audits/$(date +%Y-%m-%d)/audit.json" -exec jq '.grade' {} 
 ### Phase 3: Duplication Analysis
 
 ```bash
-# Detect duplication
-mkdir -p .context/analysis
-pantheon-skill-auditor duplication skills > .context/analysis/duplication-report.md
-
-# Review high-priority pairs
-grep -A5 "High" .context/analysis/duplication-report.md
+# Detect duplication, and keep the report
+pantheon-skill-auditor duplication skills > duplication-report.md
 ```
 
 ### Phase 4: Aggregation Planning
 
 ```bash
-# Plan aggregation for each family
+# Plan aggregation for each family with overlap
 pantheon-skill-auditor plan-aggregation --family bdd
-pantheon-skill-auditor plan-aggregation --family typescript
-pantheon-skill-auditor plan-aggregation --family bun
 ```
 
-### Phase 5: Generate Summary
+### Phase 5: Remediation
 
-```bash
-# Create summary report
-cat > .context/analysis/audit-summary-$(date +%Y-%m-%d).md <<EOF
-# Audit Summary - $(date +%Y-%m-%d)
+Work through the `Remediation.md` of each skill below the target grade, lowest score first. See
+`remediation-planning.md`.
 
-## Statistics
-- Total skills: $(find skills -name "SKILL.md" -not -path "*/.deprecated/*" | wc -l)
-- A-grade: X
-- B-grade: Y
-- C-grade: Z
+## Automating It
 
-## Duplication
-- High-priority pairs: X
-- Critical (>35%): Y
-
-## Recommendations
-1. [From aggregation plans]
-2. [From duplication report]
-EOF
-```
-
-## Scheduled Audits
-
-### Weekly Automated Audit
-
-Add to CI/CD pipeline:
-
-```yaml
-# .github/workflows/skill-audit.yml
-name: Skill Audit
-on:
-  schedule:
-    - cron: '0 0 * * 0'  # Weekly on Sunday
-  workflow_dispatch:
-
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v1
-      - name: Build skill-auditor
-        run: bun run build:skill-auditor
-      - name: Run full batch audit
-        run: |
-          skills=$(find skills -name "SKILL.md" | sed 's|skills/||;s|/SKILL.md||' | tr '\n' ' ')
-          skill-auditor batch $skills --store
-      - run: pantheon-skill-auditor duplication skills
-      - uses: actions/upload-artifact@v4
-        with:
-          name: audit-reports
-          path: skills/**/.audits/
-          include-hidden-files: true
-```
-
-### Pre-Merge Quality Gate
-
-Block PRs with C-grade skills:
-
-```yaml
-# .github/workflows/skill-quality-gate.yml
-name: Skill Quality Gate
-on: pull_request
-
-jobs:
-  quality-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v1
-      - name: Build skill-auditor
-        run: bun run build:skill-auditor
-      - name: Check changed skills
-        run: |
-          for skill in $(git diff --name-only origin/main | grep "skills/.*/SKILL.md" | sed 's|skills/||;s|/SKILL.md||'); do
-            skill-auditor evaluate "$skill" --json --store
-          done
-          skill-auditor batch $(git diff --name-only origin/main | grep "skills/.*/SKILL.md" | sed 's|skills/||;s|/SKILL.md||' | tr '\n' ' ') --fail-below B
-```
+See `scripts-ci-integration.md` for the GitHub Action and other CI systems.
 
 ## Stored Audit Output
 
@@ -256,61 +198,7 @@ jobs:
 
 There is no separate review-report format to follow or validate.
 
-## Report Interpretation
-
-### Quality Report
-
-```markdown
-| Skill | Score | Grade | Lines |
-|-------|-------|-------|-------|
-| bdd-testing | 98/120 | A | 64 |
-```
-
-**Actions:**
-
-- Score <90: Review and improve
-- Score <80: Critical issues
-- Lines >300: Consider progressive disclosure
-
-### Duplication Report
-
-```markdown
-| Skill Pair | Similarity | Action |
-|------------|------------|--------|
-| bdd-gherkin ↔ cucumber | 42% | Aggregate |
-```
-
-**Actions:**
->
-- >35%: Immediate aggregation
-- 20-35%: Plan aggregation
-- <20%: Monitor
-
-## Maintenance
-
-### Weekly Tasks
-
-- [ ] Review automated audit reports
-- [ ] Check for new duplication
-- [ ] Update baseline metrics
-- [ ] Address C-grade skills
-
-### Monthly Tasks
-
-- [ ] Full collection evaluation
-- [ ] Update aggregation plans
-- [ ] Review deprecated skills
-- [ ] Archive old reports
-
-### Quarterly Tasks
-
-- [ ] Complete audit cycle
-- [ ] Major consolidation if needed
-- [ ] Update documentation
-- [ ] Team review of metrics
-
 ## See Also
 
 - `scripts-ci-integration.md` - CI/CD setup
 - `reporting-analysis.md` - Interpreting results
-- `reporting-dashboards.md` - Visualization

@@ -1,7 +1,7 @@
 ---
 category: aggregation
 priority: HIGH
-source: session 2026-02-10 experience + supabase-postgres-best-practices pattern
+source: session 2026-02-10 experience
 ---
 
 # Skill Aggregation Implementation Guide
@@ -33,7 +33,7 @@ Aggregate skills when you have:
 
 ```bash
 # Find skill families (naming pattern)
-ls -1 .agents/skills/ | grep "^bdd-"
+ls -1 skills/ | grep "^bdd-"
 # Output: bdd-collaboration, bdd-gherkin, bdd-patterns, bdd-principles, bdd-scenarios
 
 # Check for duplication
@@ -199,7 +199,7 @@ Complete Behavior-Driven Development workflow covering collaboration, Gherkin sc
 1. **Create reference file**:
 
 ```bash
-touch .agents/skills/[aggregation]/references/[prefix]-[topic].md
+touch skills/[aggregation]/references/[prefix]-[topic].md
 ```
 
 1. **Add frontmatter**:
@@ -370,7 +370,7 @@ Scenario: Expired reset link
 
 ```
 
-.agents/skills/[aggregation]/
+skills/[aggregation]/
 ├── SKILL.md
 ├── AGENTS.md
 ├── references/
@@ -404,15 +404,15 @@ After using this skill:
 
 ```bash
 # Create deprecated directory
-mkdir -p .agents/skills/.deprecated
+mkdir -p .deprecated
 
 # Move original skills
 for skill in bdd-collaboration bdd-gherkin bdd-patterns bdd-principles bdd-scenarios cucumber-best-practices; do
-  mv .agents/skills/$skill .agents/skills/.deprecated/
+  mv skills/$skill .deprecated/
 done
 
 # Create deprecation README
-cat > .agents/skills/.deprecated/README.md << 'EOF'
+cat > .deprecated/README.md << 'EOF'
 # Deprecated Skills
 
 These skills have been consolidated into aggregation skills using the Navigation Hub pattern.
@@ -442,10 +442,10 @@ EOF
 
 ```bash
 # Count active skills
-ls -1 .agents/skills/ | grep -v "^\." | wc -l
+ls -1 skills/ | grep -v "^\." | wc -l
 
 # Count deprecated
-ls -1 .agents/skills/.deprecated/ | wc -l
+ls -1 .deprecated/ | wc -l
 
 # Verify aggregation exists
 test -f skills/<aggregated-skill>/SKILL.md && echo "✅ Aggregation created"
@@ -472,7 +472,7 @@ Target outcomes:
 
 - **90%+ size reduction** from original total lines
 - **<5% duplication** across collection
-- **A-grade score** (≥108/120) on quality evaluation
+- **A-grade score** (≥126/140) on quality evaluation
 - **Zero confusion** about which skill to use
 - **Single source of truth** for each concept
 
@@ -498,7 +498,7 @@ From session 2026-02-10:
 | mise-complete | 3 | 1,404 | 59 | 95.8% |
 | biome-complete | 2 | 1,065 | 59 | 94.5% |
 
-Average: 96.4% size reduction, A+ grades (93.2/120)
+Average: 96.4% size reduction
 
 ## See Also
 

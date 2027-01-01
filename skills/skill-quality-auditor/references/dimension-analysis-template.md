@@ -25,5 +25,5 @@ Done criteria:
 Re-check:
 
 ```bash
-skill-auditor evaluate <skill-name> --json
+pantheon-skill-auditor evaluate <skill> --json
 ```

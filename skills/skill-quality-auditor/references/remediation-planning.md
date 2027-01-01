@@ -7,13 +7,24 @@ Guide for acting on the remediation output of a skill quality audit.
 `Remediation.md` is a view of `audit.json`, written by `evaluate --store`. It is not a plan you write, and no tool reads it back.
 
 ```bash
-pantheon-skill-auditor evaluate <domain>/<skill-name> --json --store
+pantheon-skill-auditor evaluate <skill> --json --store
 ```
 
 1. Read `Remediation.md` in the `.audits/<date>/` folder, starting with the dimension that has the most points available.
 2. Make the smallest edit that closes the gap.
 3. Re-run the audit and compare the dimension score.
 4. Stop at the target grade (A, 126/140 or higher).
+
+## Writing a Plan for Someone Else
+
+`Remediation.md` has no effort estimates. When a person asks for a plan, add them yourself: group the gaps into phases,
+give each phase a target score for its dimension, and size it.
+
+| Size | Typical change | Time |
+|------|----------------|------|
+| S | Edit one section of `SKILL.md` | Under 1 hour |
+| M | Move content into new reference files | 1-4 hours |
+| L | Write eval scenarios, or restructure the skill | Over 4 hours |
 
 ## Common Remediation Patterns
 
@@ -48,11 +59,11 @@ For D5 (Progressive Disclosure):
 3. Add a navigation table to `SKILL.md`:
 
 ```markdown
-## Quick Reference
+## References
 
-| Topic | Reference |
-|-------|-----------|
-| Topic Name | [references/topic.md](references/topic.md) |
+| Topic | Reference | When to Use |
+| --- | --- | --- |
+| Topic Name | [Topic](references/topic.md) | The task that needs it |
 ```
 
 ### Pattern 3: Trigger Expansion
@@ -72,8 +83,8 @@ description: |
 ## Verification
 
 ```bash
-pantheon-skill-auditor evaluate <domain>/<skill-name> --json
-rumdl check skills/<domain>/<skill-name>
+pantheon-skill-auditor evaluate <skill> --json
+pantheon-skill-auditor check <skill-folder> --allow-dirs=evals
 ```
 
 ## Related References

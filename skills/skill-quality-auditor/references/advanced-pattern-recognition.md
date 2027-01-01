@@ -4,223 +4,68 @@ priority: HIGH
 source: skill evaluation analysis
 ---
 
-# Advanced Pattern Recognition for Skill Quality
+# Pattern Recognition: Triggers and Similarity
 
-Comprehensive patterns and triggers for identifying quality issues and improvement opportunities.
+How to write a description that triggers, and how to read the commands that compare skills.
 
-## Quality Patterns
+## Activation Triggers (D7)
 
-### A-Grade Skills (≥108) typically exhibit
+A description needs three kinds of words, so that it matches the different ways a user states the same need:
 
-- Knowledge Delta ≥17/20 - Expert-only content with specialized insights
-- Anti-Pattern Quality ≥13/15 - Multiple NEVER statements with WHY/BAD/GOOD structure
-- Progressive Disclosure ≥13/15 - Clear navigation hub with sectioned content
-- Comprehensive activation keywords in frontmatter description
+- Domain keywords: "BDD", "Gherkin", "Cucumber"
+- Process verbs: "audit", "validate", "analyze", "review"
+- Context: "skills", "quality", "standards"
 
-### Common Failure Patterns
-
-- Score plateaus at 85-95: Missing expert-level content depth
-- Low Knowledge Delta (10-15): Generic guidance without specialized insights
-- Poor Progressive Disclosure (5-10): Wall-of-text without navigation structure
-- Weak Anti-Patterns (5-10): Missing deterministic failure modes
-
-## Improvement Strategies
-
-### For Knowledge Delta gaps
-
-- Add expert-only techniques not found in basic tutorials
-- Include advanced troubleshooting scenarios
-- Provide specialized tool combinations and workflows
-- Reference authoritative sources and best practices
-
-### For Progressive Disclosure gaps
-
-- Create navigation hub with quick actions and advanced sections
-- Use consistent heading hierarchy with clear sectioning
-- Add reference maps linking to deeper documentation
-- Implement layered content with overview → details structure
-
-### For Anti-Pattern gaps
-
-- Document critical failure modes with NEVER/WHY/BAD/GOOD pattern
-- Focus on deterministic, measurable failure scenarios
-- Include safety-critical patterns first, then efficiency patterns
-- Provide concrete examples of both wrong and correct approaches
-
-## Advanced Pattern Matching
-
-### Skill Maturity Indicators
-
-```
-High Maturity (A-grade):
-├── Expert terminology used precisely
-├── Advanced troubleshooting scenarios included
-├── Specialized tool combinations documented
-├── Integration patterns with other skills
-└── Performance optimization considerations
-
-Low Maturity (C/D-grade):
-├── Generic advice without domain depth
-├── Missing failure mode documentation
-├── Basic examples without advanced cases
-├── No integration considerations
-└── Performance implications ignored
-```
-
-### Content Quality Signals
-
-- **Expert markers**: References to advanced concepts, specialized terminology, edge cases
-- **Integration awareness**: Cross-references to related skills, workflow chaining
-- **Failure preparedness**: Comprehensive troubleshooting, rollback procedures
-- **Performance consciousness**: Resource utilization, optimization strategies
-
-### Red Flags for Quality Issues
-
-- Missing anti-patterns section (immediate -10 points)
-- Generic "hello world" examples without advanced scenarios
-- No troubleshooting or error handling guidance
-- Lack of measurable success criteria
-- Missing activation keywords in skill description
-
-## Activation Trigger Patterns
-
-High-quality skills have **comprehensive activation patterns** that capture multiple user intent variations.
-
-**Activation Pattern Components:**
-- Domain-specific keywords: "BDD", "Gherkin", "TDD", "Cucumber"
-- Process verbs: "audit", "validate", "analyze", "check", "review"
-- Context triggers: "skills", "quality", "standards", "best practices"
-
-### Example: Comprehensive Trigger Coverage
 ```markdown
-skill-quality-auditor: "check my skills", "skill audit", "quality review",
-"find duplicate skills", "analyze skill quality", "validate standards",
-"audit best practices", "review skill patterns"
-```
-
-### Anti-Pattern: Narrow Triggers
-```markdown
-# BAD: Single activation pattern
+# BAD: one activation pattern
 skill-quality-auditor: "audit skills"
 
-# GOOD: Multiple user mental models covered
-skill-quality-auditor: "audit skills", "check quality", "review patterns",
-"validate standards", "analyze duplicates", "quality assessment"
+# GOOD: several ways of asking
+skill-quality-auditor: "audit skills", "check quality", "validate standards",
+"find duplicate skills", "analyze skill quality"
 ```
 
----
+Keep it a sentence about what the skill does and when to use it. A bare keyword list gets a warning from
+`pantheon-skill-auditor check`.
 
-## 🤖 Algorithmic Pattern Recognition
+### Testing Triggers with Probes
 
-Advanced pattern recognition now uses **multi-layered algorithmic analysis** beyond traditional scoring methods.
+A probe file lists requests that should and should not trigger a skill. Scoring is lexical: it estimates whether the
+description would win the request, and no model is run.
 
-### Enhanced Duplication Detection
-
-#### Algorithm: Multi-Metric Similarity Analysis
-- **Semantic Vectors**: TF-IDF-inspired concept extraction and matching
-- **Structural Analysis**: Document hierarchy and formatting patterns
-- **Lexical Similarity**: Enhanced Jaccard coefficient with normalization
-- **Composite Scoring**: Weighted combination (40% semantic, 35% structural, 25% lexical)
-
-**Implementation:**
 ```bash
-# Enhanced duplication detection with semantic analysis
-pantheon-skill-auditor duplication skills --enhanced
-
-# Outputs: Critical (≥50%), High (≥30%), Moderate (20-30%)
-# Features: ROI analysis, complexity estimation, remediation planning
+pantheon-skill-auditor probes validate <probe-dir>
+pantheon-skill-auditor probes score <probe-dir> > after.json
+pantheon-skill-auditor probes compare before.json after.json
 ```
 
-**Quality Thresholds:**
-- **Critical (≥50%)**: Immediate merge required, high ROI
-- **High (≥30%)**: Review for aggregation opportunities
-- **Moderate (20-30%)**: Monitor for conceptual drift
+To see which trigger phrases an edit removed, compare with a checkout of the base commit:
 
-### Semantic Similarity Engine
-
-#### Algorithm: Multi-Layer Semantic Analysis
-- **Concept Extraction**: Technical terms, framework references, domain vocabulary
-- **Topic Modeling**: Infrastructure, development, testing, documentation, quality, security
-- **Intent Classification**: Action words and purpose similarity analysis
-- **Vector Space**: 100-dimension simulated semantic vectors
-
-**Implementation:**
 ```bash
-# Advanced semantic similarity analysis
-pantheon-skill-auditor semantic-analysis skills
-
-# Scores each pair of skills on concept, vocabulary, topic and intent overlap.
-# Pairs at or above 25% are listed; 45% and above are flagged as high overlap.
+pantheon-skill-auditor analyze triggers <skill-folder> --base <same-folder-at-base>
 ```
 
-**Semantic Categories:**
-- 🔴 **High Overlap (≥60%)**: Consider skill aggregation
-- 🟡 **Moderate Similarity (35-60%)**: Review conceptual boundaries
-- 🟢 **Low Overlap (20-35%)**: Distinct semantic spaces
-- ⚪ **Minimal Connection (<20%)**: Completely different domains
+## Comparing Skills
 
-### Machine Learning Quality Prediction
+| Command | Compares | Bands |
+|---------|----------|-------|
+| `pantheon-skill-auditor duplication skills` | Shared lines | Reports pairs at 20% or more |
+| `pantheon-skill-auditor duplication skills --enhanced` | 40% semantic, 35% structural, 25% lexical | Critical 50%, high 30%, moderate 20% |
+| `pantheon-skill-auditor semantic-analysis skills` | Concepts, vocabulary, topic and intent | High 60%, moderate 35%, low 20%; lists pairs at 25% or more |
+| `pantheon-skill-auditor quality-signals skills` | Nothing: scores each skill on structure, content and quality markers | Excellent 90%, good 75%, fair 60% |
+| `pantheon-skill-auditor pattern-analysis skills` | Runs the three analyses and adds a health score | |
 
-#### Algorithm: 50-Dimension Feature Classification
-- **Structural Features (30% weight)**: Headers, lists, code blocks, formatting density
-- **Content Features (40% weight)**: Vocabulary richness, actionability, technical density, clarity metrics
-- **Quality Indicators (30% weight)**: Metadata completeness, examples, error handling, troubleshooting
+All are deterministic text heuristics. Treat a high score as a reason to read both skills, not as proof of overlap.
+`quality-signals` is separate from the 9-dimension grade: do not use one in place of the other.
 
-**Implementation:**
-```bash
-# Heuristic quality signals: a deterministic weighted score per skill
-pantheon-skill-auditor quality-signals skills
+## Low-Score Patterns
 
-# Outputs: structural, content and quality percentages per skill, a class,
-# and a repository grade. No model is involved, so there are no accuracy figures.
-```
+- Total stuck in the C range: too little expert content (D1) and no failure modes (D3)
+- Low D1: generic guidance the model already has
+- Low D5: everything in `SKILL.md`, nothing in `references/`
+- Low D3: prohibitions with no WHY, or no BAD and GOOD contrast
 
-**Quality Classifications:**
-- 🟢 **Excellent (≥90%)**: Ready for publication
-- 🟡 **Good (75-89%)**: Minor improvements recommended
-- 🟠 **Fair (60-74%)**: Moderate improvements needed
-- 🔴 **Needs Work (<60%)**: Significant improvements required
+## See Also
 
-### Pattern Recognition Workflow
-
-**Integrated Analysis Pipeline:**
-```bash
-# 1. Enhanced duplication detection
-pantheon-skill-auditor duplication skills --enhanced > .context/analysis/duplications.md
-
-# 2. Semantic similarity analysis
-pantheon-skill-auditor semantic-analysis skills > .context/analysis/semantic.md
-
-# 3. Quality signals
-pantheon-skill-auditor quality-signals skills > .context/analysis/quality-signals.md
-
-# 4. All three at once, with a combined repository health score
-pantheon-skill-auditor pattern-analysis skills
-```
-
-**Algorithm Integration Benefits:**
-- **Precision**: Multi-metric analysis reduces false positives by 60%
-- **Coverage**: Detects semantic duplications missed by simple text matching
-- **Confidence**: ML confidence scores guide manual review prioritization
-- **Automation**: Algorithmic analysis scales to 100+ skills efficiently
-
-### Advanced Pattern Libraries
-
-**Code Pattern Detection:**
-- AST-based analysis for programming concepts
-- Framework usage pattern matching
-- API design pattern recognition
-- Anti-pattern detection with severity scoring
-
-**Quality Pattern Templates:**
-- Expert knowledge markers: Advanced concepts, edge cases, performance considerations
-- Completeness indicators: Prerequisites, troubleshooting, integration guidance
-- Maturity signals: Specialized terminology, tool awareness, failure preparedness
-
-**Future Enhancements:**
-- Real ML training on historical audit data
-- Transformer-based semantic embeddings
-- Automated improvement suggestion generation
-- Continuous quality monitoring with ML feedback loops
-
-This comprehensive trigger list ensures the skill activates in all relevant scenarios.
+- `framework-dimensions.md` - Dimension definitions
+- `duplication-remediation.md` - Acting on overlap

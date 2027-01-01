@@ -9,7 +9,7 @@ Run a batch audit of the entire collection, compare results against a previous b
 - Repository root: current working directory
 - Previous baseline: `skills/**/.audits/2025-10-01/audit.json` files exist for 8 of the 12 skills
 - Four new skills have no baseline yet
-- Grading thresholds: A >=126, B+ >=119, B >=112, C/C+ <112 (blocked from publishing)
+- Grading thresholds: A >=126, B+ >=119, B >=112, below 112 blocked from publishing
 
 ## Output Specification
 

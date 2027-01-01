@@ -85,7 +85,7 @@ Strategies for fixing content duplication across skills. Provides actionable app
 ### Step 1: Analyze Duplication Report
 
 ```bash
-cat .context/analysis/duplication-report-*.md
+pantheon-skill-auditor duplication skills
 ```
 
 Identify:
@@ -146,7 +146,7 @@ done
 
 # Run quality evaluation
 find skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | while read -r skill_name; do
-  skill-auditor evaluate "$skill_name" --json >/dev/null
+  pantheon-skill-auditor evaluate "$skill_name" --json >/dev/null
 done
 ```
 
