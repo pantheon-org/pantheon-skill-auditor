@@ -103,37 +103,28 @@ bun-*        → Bun family
 
 Skills in same family with >20% overlap = strong aggregation candidates.
 
-### Step 4: Generate Report
+### Step 4: Decide per Pair
 
-Create markdown report with:
-
-- Similarity matrix
-- Top candidates by overlap
-- Recommendations by priority
-- Estimated consolidation effort
+Record a decision for each pair above 20%: merge, extract or keep separate. See `duplication-remediation.md`.
 
 ## Report Format
 
+`pantheon-skill-auditor duplication skills` prints:
+
 ```markdown
-# Duplication Report - YYYY-MM-DD
+# Skill Duplication Report
 
 ## Summary
-- Skills analyzed: X
-- Pairs with >20% similarity: Y
-- Critical (>35%): Z
+- Skills analyzed: 12
+- Directory: skills
+- Threshold: >20% similarity
 
-## High-Priority Candidates
+## High Duplication Pairs
 
-### bdd-testing-family
-| Skill Pair | Similarity | Common Lines | Action |
-|------------|------------|--------------|--------|
-| bdd-gherkin ↔ cucumber-best-practices | 42% | 287 | Aggregate |
-| bdd-patterns ↔ bdd-scenarios | 28% | 156 | Consider |
-
-## Recommendations
-
-1. **Immediate**: Consolidate bdd-* family (6 skills, 35% avg duplication)
-2. **High**: Review typescript-* family (4 skills, 22% avg duplication)
+### bdd-gherkin ↔ cucumber-best-practices
+- Similarity: 42%
+- Common lines: 287
+- Recommendation: Consider aggregation
 ```
 
 ## False Positive Handling

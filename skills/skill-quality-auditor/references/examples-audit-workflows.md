@@ -3,74 +3,82 @@
 ## Single Skill Audit
 
 ```bash
-skill-auditor evaluate infrastructure/terraform-generator --json --store
+pantheon-skill-auditor evaluate infrastructure/terraform-generator --json --store
 ```
 
-Output:
+Output (shortened):
 
 ```json
 {
   "skill": "infrastructure/terraform-generator",
-  "grade": "B+",
-  "total": 122,
+  "auditorVersion": "0.6.0",
   "dimensions": {
-    "D1_knowledge_delta": 18,
-    "D2_mindset_procedures": 13,
-    "D3_anti_pattern_quality": 12,
-    "D4_specification_compliance": 14,
-    "D5_progressive_disclosure": 13,
-    "D6_freedom_calibration": 12,
-    "D7_pattern_recognition": 8,
-    "D8_practical_usability": 14,
-    "D9_eval_validation": 18
-  }
+    "antiPatternQuality": 9,
+    "evalValidation": 17,
+    "freedomCalibration": 15,
+    "knowledgeDelta": 18,
+    "mindsetProcedures": 13,
+    "patternRecognition": 8,
+    "practicalUsability": 14,
+    "progressiveDisclosure": 13,
+    "specificationCompliance": 13
+  },
+  "total": 120,
+  "maxTotal": 140,
+  "grade": "B+"
 }
 ```
 
 Next steps based on output:
 
-- D7 at 8/10 -> add more trigger keywords and domain-specific examples to SKILL.md description
-- D3 at 12/15 -> add "Common Mistakes" section with 3-5 anti-patterns
+- `patternRecognition` at 8/10 -> add more trigger keywords to the `description`
+- `antiPatternQuality` at 9/15 -> add NEVER statements with a WHY and a BAD and GOOD example
 
-## Batch Audit with Baseline Comparison
+## Batch Audit of a Collection
 
 ```bash
-skill-auditor batch \
-  infrastructure/terraform-generator \
-  ci-cd/github-actions-generator \
-  development/bash-script-generator \
+pantheon-skill-auditor batch \
+  $(find skills -name SKILL.md | sed 's|^skills/||;s|/SKILL.md$||') \
   --store
+```
 
-# Compare a skill with its previous baseline, from the skill's own folder
-diff .audits/2025-12-01/audit.json .audits/$(date +%Y-%m-%d)/audit.json
+Output:
+
+```text
+ci-cd/github-actions-generator            A  (127/140)
+infrastructure/terraform-generator        B+ (120/140)
+────────────────────────────────────────────────────────────
+Total: 2 skill(s)  Average: 123/140
+```
+
+`batch` needs at least one skill. In a script, skip the call when the list is empty.
+
+## Comparing with a Branch
+
+```bash
+pantheon-skill-auditor batch <skill1> <skill2> --repo-root . --base origin/main
 ```
 
 ## Remediation Workflow
 
 ```bash
-skill-auditor evaluate documentation/markdown-authoring --json --store
-# Score: 98/140 (C+) -> blocked from publishing
+pantheon-skill-auditor evaluate documentation/markdown-authoring --json --store
+# Score: 98/140 (C)
 
-cat <skill-dir>/.audits/$(date +%Y-%m-%d)/Remediation.md
-# Outputs prioritized fixes:
-#   1. [HIGH] D3 Anti-Patterns: Add 5 anti-patterns with BAD/GOOD examples (S effort)
-#   2. [HIGH] D5 Progressive Disclosure: Restructure Quick Start -> Guide -> Advanced (M effort)
-#   3. [MED]  D7 Pattern Recognition: Expand description keywords (S effort)
+cat skills/documentation/markdown-authoring/.audits/$(date +%Y-%m-%d)/Remediation.md
+# Lists the gaps, most points available first, each with what happened, a likely cause and a fix
 
 # After applying fixes:
-skill-auditor evaluate documentation/markdown-authoring --json --store
-# Score: 128/140 (A) -> publication-ready
+pantheon-skill-auditor evaluate documentation/markdown-authoring --json --store
+# Score: 128/140 (A)
 ```
 
-## CI Quality Gate
+## Structure and Security Checks
 
-```yaml
-# .github/workflows/skill-quality.yml
-- name: Build skill-auditor
-  run: bun run build:skill-auditor
-- name: Audit changed skills
-  run: |
-    skills=$(git diff --name-only origin/main | grep "skills/.*/SKILL.md" | sed 's|skills/||;s|/SKILL.md||' | tr '\n' ' ')
-    skill-auditor batch $skills --fail-below B --store
-    # Exits 1 if any skill scores below B-grade (112/140)
+```bash
+# Structure, links, content and security; exits 0 clean, 1 error, 2 warnings only, 3 usage error
+pantheon-skill-auditor check skills/documentation/markdown-authoring --allow-dirs=evals
+
+# Security alone
+pantheon-skill-auditor validate security skills/documentation/markdown-authoring
 ```

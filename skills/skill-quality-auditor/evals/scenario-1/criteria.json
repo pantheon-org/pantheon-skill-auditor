@@ -10,7 +10,7 @@
     {
       "name": "Redundant content identified",
       "description": "Flags SQL basics, installation instructions, and generic best-practices as redundant content not worth expert attention",
-      "max_score": 15
+      "max_score": 12
     },
     {
       "name": "Knowledge Delta scored low",
@@ -30,7 +30,7 @@
     {
       "name": "Actionable remediation steps",
       "description": "Remediation plan contains specific file-level changes (what to add/remove/rewrite) with S/M/L effort sizing",
-      "max_score": 20
+      "max_score": 15
     },
     {
       "name": "Specification compliance issues noted",
@@ -40,6 +40,11 @@
     {
       "name": "Progressive disclosure gap noted",
       "description": "Notes absence of references/ directory and/or content frontloading as a D5 weakness",
+      "max_score": 8
+    },
+    {
+      "name": "References table proposed",
+      "description": "Remediation moves detail into references/ and adds a ## References section as the last H2, as a table with Topic, Reference and When to Use columns",
       "max_score": 8
     }
   ]

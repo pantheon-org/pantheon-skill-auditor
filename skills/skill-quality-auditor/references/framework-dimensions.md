@@ -8,8 +8,6 @@ source: quality framework + session experience
 
 Complete evaluation methodology for assessing skill quality using the 9-dimension quality framework. This is the foundation for all quality auditing.
 
-Canonical source reference: `framework-dimensions.md`
-
 ## Overview
 
 The 9-dimension quality framework evaluates skills across 9 dimensions totaling 140 points. **Dimension 1 (Knowledge Delta)** and **Dimension 9 (Eval Validation)** carry the highest weight at 20 points each - skills must contain expert-only knowledge AND be validated at runtime via eval scenarios.
@@ -420,7 +418,6 @@ Problems: bullet list format — table with Topic/Reference/When to Use is requi
    - SKILL.md is <100 lines
    - Overview + when-to-use + reference guide
    - NOT full content
-   - Example: supabase-postgres-best-practices (65 lines)
 
 2. **References Directory (4 points)**
    - Detailed content in references/*.md
@@ -662,9 +659,7 @@ When `instructions.json` exists, its data enriches other dimensions:
 
 ### Creating Evals
 
-Use the `creating-eval-scenarios` skill to generate evaluation scenarios:
-
-Then run each scenario with your agent and compare its output against `criteria.json`.
+Write the scenarios in the layout that `eval-format.md` describes. Then run each scenario with your agent and compare its output against `criteria.json`.
 
 ### Examples
 
@@ -716,4 +711,4 @@ skill-name/
 
 - `framework-scoring-rubric.md` - Detailed scoring methodology
 - `framework-quality-standards.md` - A-grade requirements
-- `creating-eval-scenarios` skill - eval scenario generation
+- `eval-format.md` - Eval scenario layout

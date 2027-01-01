@@ -1,9 +1,8 @@
 # Skill Aggregation Pattern: Progressive Disclosure for Large Skill Collections
 
 **Pattern Name:** Navigation Hub + References  
-**Origin:** supabase-postgres-best-practices (108/120 - A grade)  
 **Use Case:** Consolidating related skills to reduce redundancy and improve usability  
-**Impact:** 96%+ reduction in main file size, <5% duplication, A+ average grades
+**Impact:** 94-97% smaller main files in the aggregations measured in February 2026
 
 ---
 
@@ -231,18 +230,18 @@ For each reference file:
 
 ```bash
 # Create .deprecated directory
-mkdir -p .agents/skills/.deprecated
+mkdir -p .deprecated
 
 # Move consolidated skills
-mv skills/original-skill .agents/skills/.deprecated/
+mv skills/original-skill .deprecated/
 
 # Create README explaining consolidation
-cat > .agents/skills/.deprecated/README.md <<EOF
+cat > .deprecated/README.md <<EOF
 # Deprecated Skills
 
 These skills consolidated into: [aggregation-skill-name]
 
-See .agents/skills/[aggregation-skill-name]/ for new structure.
+See skills/[aggregation-skill-name]/ for new structure.
 EOF
 ```
 
@@ -309,7 +308,7 @@ EOF
 - 1,000-3,000+ total lines
 - 20-35% duplication
 - User confusion about which skill to use
-- C/B grade average (75-85/120)
+- C/B grade average
 
 ### After Aggregation
 
@@ -317,7 +316,7 @@ EOF
 - 60-90 line SKILL.md
 - <5% duplication
 - Clear category-based navigation
-- A/A+ grade (90-98/120)
+- A grade (126+/140)
 
 ### Specific Improvements
 
@@ -341,7 +340,6 @@ EOF
 - 1,839 total lines
 - 35% duplication (Gherkin syntax in 3 skills)
 - Users load wrong skill 40% of time
-- Average grade: 90/120 (B)
 
 **After:**
 
@@ -350,13 +348,11 @@ EOF
 - 42 reference files planned (7 created)
 - <5% duplication
 - Clear category-based navigation
-- Grade: 98/120 (A+)
 
 **Results:**
 
 - 96.5% reduction in main file size (1,839 → 64)
 - 86% reduction in duplication (35% → <5%)
-- 8-point grade improvement (90 → 98)
 - 100% user navigation clarity
 
 ---
@@ -455,55 +451,16 @@ Don't aggregate if:
 
 ---
 
-## Tools and Automation
+## Tools
 
-### Manual Process (Current)
+- `pantheon-skill-auditor duplication skills` finds the candidates
+- `pantheon-skill-auditor plan-aggregation --family <prefix>` drafts a plan with proposed categories
 
-1. Identify consolidation candidates
-2. Read all source skills
-3. Design category structure
-4. Extract content manually
-5. Create reference files
-6. Write SKILL.md and AGENTS.md
-
-**Time:** 4-6 hours per aggregation
-
-### Semi-Automated Process (Recommended)
-
-1. Run duplication detector script
-2. Generate consolidation candidates
-3. Review and approve category structure
-4. Auto-extract content sections
-5. Human review and refine
-6. Auto-generate AGENTS.md
-
-**Time:** 2-3 hours per aggregation
-
-### Script Opportunities
-
-```bash
-# Duplication detector
-./scripts/detect-skill-duplication.sh
-
-# Category suggester
-./scripts/suggest-categories.sh skill1 skill2 skill3
-
-# Content extractor
-./scripts/extract-to-references.sh source-skill target-aggregation
-
-# AGENTS.md generator
-./scripts/generate-agents-md.sh aggregation-dir
-```
+Designing the categories and extracting the content stay manual.
 
 ---
 
 ## References
-
-### Pattern Origin
-
-- supabase-postgres-best-practices (108/120 - A grade)
-- 65-line hub managing 31 reference files
-- Perfect progressive disclosure implementation
 
 ### Related Patterns
 

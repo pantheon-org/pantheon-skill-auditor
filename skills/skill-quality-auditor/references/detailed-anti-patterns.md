@@ -16,6 +16,12 @@ Critical failure modes to avoid when evaluating and improving skill quality.
 - **BAD**: run ad hoc audits with no previous report linkage.
 - **GOOD**: compare current results to previous dated audits.
 
+### NEVER compare scores from different auditor versions
+
+- **WHY**: a new release can move a score when the skill did not change.
+- **BAD**: report 123 to 121 as a regression when the two audits have different `auditorVersion` values.
+- **GOOD**: score the old commit again with the new version, then compare.
+
 ### NEVER aggregate low-similarity skills
 
 - **WHY**: merging unrelated skills harms discoverability and intent routing.

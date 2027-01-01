@@ -64,7 +64,7 @@ Complete scoring framework and threshold interpretation for skill quality assess
 - Enhance description field with activation keywords
 - Create proper references directory structure
 - Add concrete code examples
-- Create eval scenarios using `creating-eval-scenarios` skill
+- Create eval scenarios (see `eval-format.md`)
 
 ### High Impact, High Effort
 

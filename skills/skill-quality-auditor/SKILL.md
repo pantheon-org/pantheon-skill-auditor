@@ -1,6 +1,6 @@
 ---
 name: skill-quality-auditor
-description: "Evaluate, score, and remediate agent skill collections using a 9-dimension quality framework (Knowledge Delta, Mindset, Anti-Patterns, Specification Compliance, Progressive Disclosure, Freedom Calibration, Pattern Recognition, Practical Usability, Eval Validation). Performs duplication detection, generates remediation plans with T-shirt sizing, enforces CI quality gates, validates artifact conventions, and tracks score trends. Use when evaluating skill quality, auditing SKILL.md files, scoring agent skills, generating remediation plans, detecting duplicate skills, validating skill format, enforcing quality gates, optimizing for A-grade publication, comparing audit baselines, batch skill assessments. Triggers: 'check my skills', 'skill audit', 'improve my SKILL.md', 'quality check', 'A-grade scoring', 'quality gates', 'eval validation', 'audit all skills', 'remediation plan', 'skill judge', 'dimension scoring'."
+description: "Evaluate, score, and remediate agent skill collections using a 9-dimension quality framework (Knowledge Delta, Mindset, Anti-Patterns, Specification Compliance, Progressive Disclosure, Freedom Calibration, Pattern Recognition, Practical Usability, Eval Validation). Performs duplication detection, generates remediation plans, enforces CI quality gates, validates artifact conventions, runs offline security checks, tracks score trends. Use when evaluating skill quality, auditing SKILL.md files, scoring agent skills, generating remediation plans, detecting duplicate skills, validating skill format, enforcing quality gates, optimizing for A-grade publication, comparing audit baselines, batch skill assessments. Triggers: 'check my skills', 'skill audit', 'improve my SKILL.md', 'quality check', 'A-grade scoring', 'quality gates', 'eval validation', 'audit all skills', 'remediation plan', 'skill judge', 'dimension scoring'."
 ---
 
 # Skill Quality Auditor
@@ -9,35 +9,45 @@ Navigation hub for evaluating, maintaining, and improving skill quality with 9-d
 
 ## Prerequisites
 
-This skill drives the `pantheon-skill-auditor` CLI and is distributed by it
-(`pantheon-skill-auditor skill install`). Every audit command below requires that
-binary on `PATH`. Confirm it is available:
+Every command below runs the `pantheon-skill-auditor` CLI, which ships this skill. Confirm it is on `PATH`:
 
 ```bash
 pantheon-skill-auditor --version
 ```
 
-If it is missing, build or install it first (see Quick Start). There is no
-self-contained fallback for these commands.
+If it is missing, install the latest release (macOS and Linux). There is no fallback without it.
+
+```bash
+curl -LsSf -o installer.sh https://github.com/pantheon-org/pantheon-skill-auditor/releases/latest/download/pantheon-skill-auditor-installer.sh
+sh installer.sh
+```
 
 ## Quick Start
 
-Build once, then audit:
+`<skill>` is a path such as `./path/to/skill`, or the part after `skills/`.
 
-Build once:
+Score one skill and save the audit beside it:
 
 ```bash
-bun run build:skill-auditor
+pantheon-skill-auditor evaluate <skill> --json --store
 ```
 
-Run audits:
+Gate several skills on a grade:
 
 ```bash
-# Single skill
-pantheon-skill-auditor evaluate <domain>/<skill-name> --json --store
+pantheon-skill-auditor batch <skill1> <skill2> --fail-below B
+```
 
-# Batch with grade gate
-pantheon-skill-auditor batch <skill1> <skill2> --fail-below B --store
+Check structure, links and security without scoring:
+
+```bash
+pantheon-skill-auditor check <skill-folder> --allow-dirs=evals
+```
+
+Find skills that overlap:
+
+```bash
+pantheon-skill-auditor duplication skills
 ```
 
 ## When to Use
@@ -54,9 +64,9 @@ pantheon-skill-auditor batch <skill1> <skill2> --fail-below B --store
 ## Workflow
 
 1. Run `pantheon-skill-auditor evaluate <skill> --json --store`
-2. Check artifacts and eval coverage using deterministic criteria
-3. Read the generated `Remediation.md` for per-dimension gaps and fixes
-4. Run the auditor again to verify improvement; if score is below target, check `Remediation.md` and focus on the lowest-scoring dimension
+2. Read `Remediation.md` in `<skill folder>/.audits/<date>/` for per-dimension gaps and fixes
+3. Fix the dimension with the most points available
+4. Run the auditor again to verify improvement, and stop at the target grade (A is 126/140)
 
 ## Mindset
 
@@ -68,63 +78,44 @@ pantheon-skill-auditor batch <skill1> <skill2> --fail-below B --store
 ## Anti-Patterns (Summary)
 
 - NEVER skip baseline comparison in recurring audits — WHY: score regressions go undetected without a prior audit.json
+- NEVER compare scores from different auditor versions — WHY: a release can move a score when the skill did not change
 - NEVER ignore Knowledge Delta below 15/20 — WHY: low D1 means the skill adds no value over LLM baseline
 - NEVER apply subjective scoring — WHY: scores drift between evaluators and cannot be automated in CI
 - NEVER create kitchen-sink skills covering unrelated tasks — WHY: broad scope kills D7 and prevents correct triggering
 - NEVER use harness-specific paths in skill content — WHY: absolute paths break when installed in a different repo
 - NEVER list references without "When to Use" conditions — WHY: unconditional loading bloats context and penalises D5
 
-Ensure you review [Detailed Anti-Patterns](references/detailed-anti-patterns.md) for all WHY/BAD/GOOD failure modes including agent name references and D4 heading rules.
-
-## Examples
-
-Remediation workflow:
-
-```bash
-pantheon-skill-auditor evaluate documentation/markdown-authoring --json --store
-# Score: 98/140 (C+) -> review Remediation.md -> fix -> re-audit -> 128/140 (A)
-```
-
-PR-scoped triage:
-
-```bash
-skills=$(git diff --name-only origin/main | grep "skills/.*/SKILL.md" | sed 's|skills/||;s|/SKILL.md||' | tr '\n' ' ')
-pantheon-skill-auditor batch $skills --fail-below B --store
-```
-
-Audit all skills:
-
-```bash
-pantheon-skill-auditor batch $(find skills -name "SKILL.md" | sed 's|skills/||;s|/SKILL.md||' | tr '\n' ' ')
-```
-
-See [Audit Workflow Examples](references/examples-audit-workflows.md) for input/output pairs and CI quality gate examples.
-
-## Self-Audit
-
-```bash
-pantheon-skill-auditor evaluate agentic-harness/skill-quality-auditor --json
-# Expected: A grade, total >= 126/140
-```
+[Detailed Anti-Patterns](references/detailed-anti-patterns.md) has the BAD and GOOD form of each.
 
 ## References
+
+Load only the rows that match the task.
 
 ### Framework
 
 | Topic | Reference | When to Use |
 | --- | --- | --- |
-| Per-dimension criteria and bonus rules | [Dimensions](references/framework-dimensions.md) | Evaluating any dimension or understanding the rubric |
-| Score thresholds and grade bands | [Scoring Rubric](references/framework-scoring-rubric.md) | Calculating a total score or assigning a grade |
-| A-grade checklist and red flags | [Quality Standards](references/framework-quality-standards.md) | Targeting A-grade or reviewing blockers |
-| Trigger pattern density and keyword analysis | [Pattern Recognition](references/advanced-pattern-recognition.md) | Scoring D7 or improving description keywords |
-| Canonical SKILL.md structure and References table standard | [SKILL Template](references/skill-template.md) | Authoring or refactoring a skill |
+| Per-dimension criteria | [Dimensions](references/framework-dimensions.md) | Explaining one dimension's score |
+| How points add up | [Scoring Rubric](references/framework-scoring-rubric.md) | Scoring by hand |
+| Weights and grade bands | [Quick Rubric](references/scoring-rubric.md) | Turning a total into a grade |
+| A-grade checklist | [Quality Standards](references/framework-quality-standards.md) | Targeting an A |
+| Grade gates | [Thresholds](references/quality-thresholds-scoring.md) | Choosing a pass mark |
+| Trigger keywords | [Pattern Recognition](references/advanced-pattern-recognition.md) | Improving a description (D7) |
+| SKILL.md structure | [Template](references/skill-template.md) | Writing or refactoring a skill |
+| Eval layout | [Eval Format](references/eval-format.md) | Adding scenarios (D9) |
+| Domain folders | [Taxonomy](references/skill-taxonomy.md) | Filing a skill under a domain |
 
 ### Operations
 
 | Topic | Reference | When to Use |
 | --- | --- | --- |
-| CI gate configuration and batch pass/fail logic | [Quality Thresholds](references/quality-thresholds-scoring.md) | Setting up CI quality gates |
-| NEVER/WHY/BAD/GOOD failure modes per dimension | [Anti-Patterns](references/detailed-anti-patterns.md) | Explaining low scores or writing remediation guidance |
-| Fix patterns for audit gaps | [Remediation Planning](references/remediation-planning.md) | Acting on Remediation.md for a C/D-grade skill |
-| Deduplication workflow and aggregation guidance | [Duplication Detection](references/duplication-detection-algorithm.md) | Detecting skill overlap or planning aggregations |
-| `pantheon-skill-auditor evaluate/batch` usage and output formats | [Scripts Workflow](references/scripts-audit-workflow.md) | Running audits from the command line |
+| Every command and its flags | [Commands](references/scripts-audit-workflow.md) | Running anything beyond Quick Start |
+| Worked examples | [Examples](references/examples-audit-workflows.md) | Checking what output looks like |
+| GitHub Action, other CI | [CI Integration](references/scripts-ci-integration.md) | Auditing in a pipeline |
+| Stored audits and trends | [Reading Audits](references/reporting-analysis.md) | Comparing with an earlier score |
+| Fixing gaps | [Remediation](references/remediation-planning.md) | Acting on `Remediation.md` |
+| Write-up layout | [Dimension Template](references/dimension-analysis-template.md) | Reporting findings to a person |
+| Finding overlap | [Duplication](references/duplication-detection-algorithm.md) | Reading a duplication report |
+| Removing overlap | [Deduplication](references/duplication-remediation.md) | Choosing to merge, extract or delete |
+| Hub and references design | [Aggregation](references/aggregation-pattern.md) | Deciding whether to merge a family |
+| Merge steps | [Aggregation Steps](references/aggregation-implementation.md) | Carrying out a merge |

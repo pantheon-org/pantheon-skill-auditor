@@ -15,12 +15,12 @@
     {
       "name": "Phase-based organisation",
       "description": "Steps are grouped into phases (e.g. Phase 1: Anti-Patterns, Phase 2: Progressive Disclosure) with per-phase targets",
-      "max_score": 15
+      "max_score": 12
     },
     {
       "name": "Specific file changes",
       "description": "Names exact files to create or modify (e.g. SKILL.md, references/anti-patterns.md) with content examples",
-      "max_score": 18
+      "max_score": 13
     },
     {
       "name": "Measurable success criteria",
@@ -40,6 +40,11 @@
     {
       "name": "A-grade target achievable",
       "description": "The plan's projected score delta would bring the skill to >=126/140 if all phases completed",
+      "max_score": 8
+    },
+    {
+      "name": "Eval layout specified",
+      "description": "The D9 phase adds evals/scenario-N/ folders, each with task.md, criteria.json and capability.txt, and a checklist that sums to exactly 100",
       "max_score": 8
     }
   ]

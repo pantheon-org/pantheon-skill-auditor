@@ -11,17 +11,17 @@
       "why_given": "new knowledge"
     },
     {
-      "content": "Build the auditor binary before first use: `bun run build:skill-auditor`.",
+      "content": "Confirm the CLI is on PATH with `pantheon-skill-auditor --version`, and install the latest release if it is missing.",
       "type": "workflow",
       "why_given": "new knowledge"
     },
     {
-      "content": "Interpret scores using grade bands: A ≥126/140, B+ 119-125, B 112-118, C+ <112.",
+      "content": "Interpret scores using grade bands: A+ 133-140, A 126-132, B+ 119-125, B 112-118, C+ 105-111, C 98-104, D 91-97, F 0-90.",
       "type": "reference",
       "why_given": "new knowledge"
     },
     {
-      "content": "Skills scoring below C+ (112) are blocked from registry publication.",
+      "content": "Gate publication on a grade floor: `--fail-below B` blocks skills scoring below 112.",
       "type": "constraint",
       "why_given": "preference"
     },
@@ -61,7 +61,7 @@
       "why_given": "new knowledge"
     },
     {
-      "content": "Generate remediation plans with T-shirt sizing (S/M/L/XL) and measurable score delta estimates.",
+      "content": "When a person asks for a remediation plan, group it in phases with S/M/L effort sizes and a target score per dimension.",
       "type": "workflow",
       "why_given": "new knowledge"
     },

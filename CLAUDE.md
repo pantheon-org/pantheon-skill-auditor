@@ -13,6 +13,8 @@ how it is installed.
   `tests/golden-corpus/`.
 - `skills/skill-quality-auditor/`: the skill (`SKILL.md`, `AGENTS.md`, `references/`, `evals/`, `assets/`).
   `crates/skill-auditor/build.rs` embeds it in the binary, except `.audits/`, so a change here changes the binary.
+  `crates/skill-auditor/tests/bundled_skill_docs.rs` fails when its docs name a command, flag, reference or grade that the
+  binary does not have.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256, and audits the skills a
   workflow names, and can save the audits through a pull request. Its logic is in `.github/scripts/action-install.sh`,
   `.github/scripts/action-audit.sh` and `.github/scripts/action-save.sh`, which must work on bash 3.2.
