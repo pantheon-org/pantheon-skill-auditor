@@ -3,7 +3,6 @@
 
 use super::bridge::ValidatorBridge;
 use super::helpers::matches_regex;
-use regex::Regex;
 use std::path::Path;
 
 /// Score the Progressive Disclosure dimension (score only). Mirrors the Go
@@ -126,7 +125,6 @@ pub fn is_reference_section_compliant(content: &str) -> bool {
 /// True when `lines` hold at least one table row, every table has the columns
 /// Topic, Reference and When to Use, and every Reference cell is a link.
 fn has_reference_table(lines: &[&str]) -> bool {
-    let link = Regex::new(r"^\[.+\]\(.+\)$").expect("valid regex");
     let mut rows = 0;
     let mut row_in_table = 0;
     let mut in_fence = false;
@@ -152,7 +150,7 @@ fn has_reference_table(lines: &[&str]) -> bool {
                 .all(|c| c.contains('-') && c.chars().all(|ch| "-: ".contains(ch))),
             _ => {
                 rows += 1;
-                cells.len() == 3 && link.is_match(&cells[1])
+                cells.len() == 3 && is_link(&cells[1])
             }
         };
         if !valid {
@@ -161,6 +159,14 @@ fn has_reference_table(lines: &[&str]) -> bool {
         row_in_table += 1;
     }
     rows > 0
+}
+
+/// True when `cell` is one markdown link, `[text](url)`.
+fn is_link(cell: &str) -> bool {
+    cell.strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(')'))
+        .and_then(|rest| rest.split_once("]("))
+        .is_some_and(|(text, url)| !text.is_empty() && !url.is_empty())
 }
 
 /// The trimmed cells of a table row. A `\|` is text, not a separator.
