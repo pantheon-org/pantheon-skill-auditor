@@ -36,6 +36,24 @@ inputs:
       request, or the commit a push moved from. Other events compare with nothing.
     required: false
     default: ""
+  save-audits:
+    description: >
+      true saves an audit in .audits/ beside each skill whose score changed, through
+      one pull request that the action opens or updates. Only runs on the default
+      branch save: a push, a schedule or a run by hand. Needs the permissions
+      contents: write and pull-requests: write.
+    required: false
+    default: "false"
+  keep-audits:
+    description: How many saved audits to keep for each skill.
+    required: false
+    default: "5"
+  token:
+    description: >
+      The token that opens the audit pull request. Checks on a pull request opened
+      with the default token wait for a person's approval; an app token avoids that.
+    required: false
+    default: ${{ github.token }}
   version:
     description: >
       Release version without the leading v. The default is the release that this
@@ -68,6 +86,9 @@ outputs:
   lowest-grade:
     description: The lowest grade of the audited skills, or none when one could not be graded.
     value: ${{ steps.audit.outputs.lowest-grade }}
+  audits-pull-request:
+    description: The address of the pull request that holds the audits to save, if there is one.
+    value: ${{ steps.save.outputs.audits-pull-request }}
 
 runs:
   using: composite
@@ -90,3 +111,14 @@ runs:
         ALLOW_DIRS: ${{ inputs.allow-dirs }}
         BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
       run: bash "$GITHUB_ACTION_PATH/.github/scripts/action-audit.sh"
+    - name: Save the audits
+      id: save
+      # Also when the audit failed, because a fallen score is one to save.
+      if: ${{ !cancelled() && inputs.save-audits == 'true' && steps.audit.outputs.results != '' }}
+      shell: bash
+      env:
+        RESULTS: ${{ steps.audit.outputs.results }}
+        KEEP: ${{ inputs.keep-audits }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: bash "$GITHUB_ACTION_PATH/.github/scripts/action-save.sh"

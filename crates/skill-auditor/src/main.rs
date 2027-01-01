@@ -411,7 +411,7 @@ fn run_evaluate(
     let skill_key = canonical_skill_key(&skill_path, &repo_root);
 
     let mut result = scorer::score(&skill_path).map_err(|e| format!("scoring failed: {e}"))?;
-    result.skill = skill_key.clone();
+    result.skill = recorded_name(&skill_key, &repo_root);
 
     let comparison = match &base {
         Some(base) => Some(compare_with_base(&repo_root, base, &skill_key, &result)?),
@@ -547,7 +547,7 @@ fn run_batch(
             Ok(mut result) => {
                 // Name the skill by its repo-relative key, as `evaluate` does, so
                 // a stored audit never records the path of the checkout it ran in.
-                result.skill = skill_key.clone();
+                result.skill = recorded_name(&skill_key, &repo_root);
                 if store {
                     if let Err(e) = reporter::store(&repo_root, &skill_key, &result) {
                         eprintln!("warning: store {arg}: {e}");
@@ -1191,6 +1191,16 @@ fn canonical_skill_key(skill_path: &Path, repo_root: &Path) -> String {
     let key = path_str.strip_prefix(&prefix_str).unwrap_or(&path_str);
     let suffix = format!("{}SKILL.md", std::path::MAIN_SEPARATOR);
     key.strip_suffix(&suffix).unwrap_or(key).to_string()
+}
+
+/// The name a result records for a skill: its key, or its path from the repo
+/// root when it lives outside `skills/` and the key is therefore absolute. A
+/// stored audit is committed, so it must not hold the path of a checkout.
+fn recorded_name(skill_key: &str, repo_root: &Path) -> String {
+    Path::new(skill_key).strip_prefix(repo_root).map_or_else(
+        |_| skill_key.to_string(),
+        |p| p.to_string_lossy().into_owned(),
+    )
 }
 
 /// Convert a skill arg to an absolute path to SKILL.md (Go `resolveSkillPath`).

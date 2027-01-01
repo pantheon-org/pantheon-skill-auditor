@@ -14,8 +14,9 @@ how it is installed.
 - `skills/skill-quality-auditor/`: the skill (`SKILL.md`, `AGENTS.md`, `references/`, `evals/`, `assets/`).
   `crates/skill-auditor/build.rs` embeds it in the binary, so a change here changes the binary.
 - `action.yml`: composite action that installs a released binary, verified against a SHA-256, and audits the skills a
-  workflow names. Its logic is in `.github/scripts/action-install.sh` and `.github/scripts/action-audit.sh`, which must
-  work on bash 3.2. `.github/workflows/ci-action.yml` runs it on Linux and macOS.
+  workflow names, and can save the audits through a pull request. Its logic is in `.github/scripts/action-install.sh`,
+  `.github/scripts/action-audit.sh` and `.github/scripts/action-save.sh`, which must work on bash 3.2.
+  `.github/workflows/ci-action.yml` runs the first two on Linux and macOS.
 - `.github/workflows/`: CI. `.github/workflows/ci-testing.yml` is the source of truth for what must pass.
   `.github/workflows/ci-audit-skill.yml` audits the skill with a released binary, installed through `action.yml`. All but
   `.github/workflows/release.yml` and `.github/workflows/ci-action.yml` are rendered by the scaffold (see "Rendered files").
