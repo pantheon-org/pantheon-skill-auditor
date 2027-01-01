@@ -29,6 +29,7 @@ options {
     [".github/scripts/action-install.sh"] = "the install step of this repository's own action (action.yml)"
     [".github/scripts/action-save.sh"] = "the step of this repository's own action (action.yml) that saves audits"
     [".github/workflows/ci-action.yml"] = "tests this repository's own action on Linux and macOS; no Builtin tests a composite action"
+    [".github/workflows/repo-save-audits.yml"] = "saves this repository's audits with its own action, until the audit-skill Builtin can (pantheon-scaffold issue 1126)"
   }
   gitDependencyIgnore { "pahdk-core"; "pahdk-install" }
   // The Monday merge of the release PR stays on, as it was before the adoption (the package default is manual).

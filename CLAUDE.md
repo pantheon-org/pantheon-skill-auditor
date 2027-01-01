@@ -19,7 +19,9 @@ how it is installed.
   `.github/workflows/ci-action.yml` runs the first two on Linux and macOS.
 - `.github/workflows/`: CI. `.github/workflows/ci-testing.yml` is the source of truth for what must pass.
   `.github/workflows/ci-audit-skill.yml` audits the skill with a released binary, installed through `action.yml`. All but
-  `.github/workflows/release.yml` and `.github/workflows/ci-action.yml` are rendered by the scaffold (see "Rendered files").
+  `.github/workflows/release.yml`, `.github/workflows/ci-action.yml` and `.github/workflows/repo-save-audits.yml` are
+  rendered by the scaffold (see "Rendered files"). The last one saves the skill's audits in `.audits/` through a pull
+  request; do not write them by hand.
 - `.scaffold/config.pkl`: the pantheon-scaffold configuration. `.scaffold/manifest.json` records what it rendered.
 - `.context/`: gitignored working state. Never commit it.
 

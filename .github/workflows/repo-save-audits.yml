@@ -1,0 +1,54 @@
+# Saves an audit beside the skill when its score differs from the last saved one, through
+# one pull request on the branch skill-audits/main, with this repository's own action.
+#
+# Runs when the skill changes on main, and weekly because a new release of the auditor can
+# move a score as well. Opens nothing when no score changed. Merging is left to a person.
+#
+# Uses the pantheon-ai-bot App token, so that the checks of the pull request start by
+# themselves and GitHub Actions need not be allowed to open pull requests.
+# Needs the secret GH_APP_PRIVATE_KEY.
+#
+# Kept by hand until the audit-skill Builtin of pantheon-scaffold can save audits
+# (https://github.com/pantheon-org/pantheon-scaffold/issues/1126).
+name: 'Repo: Save audits'
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - skills/**
+    - .github/workflows/repo-save-audits.yml
+  schedule:
+  - cron: 41 6 * * 2
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: save-audits
+  cancel-in-progress: false
+jobs:
+  save:
+    name: Save audits
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Mint pantheon-ai-bot token
+      id: app-token
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        client-id: Iv23ligzn16vkDCWfHgc
+        private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Audit the skill and save the result
+      uses: ./
+      with:
+        skills: skills
+        # CI: Audit skill is the gate. This one only records.
+        fail-on: none
+        save-audits: true
+        token: ${{ steps.app-token.outputs.token }}
