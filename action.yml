@@ -73,7 +73,7 @@ inputs:
       Release version without the leading v. The default is the release that this
       version of the action belongs to.
     required: false
-    default: "0.6.0" # x-release-please-version
+    default: "0.7.0" # x-release-please-version
   sha256:
     description: >
       Expected SHA-256 of the tarball for the runner's platform. Set version with it.
@@ -144,7 +144,7 @@ runs:
       shell: bash
       env:
         RESULTS: ${{ steps.audit.outputs.results }}
-        ACTION_VERSION: "0.6.0" # x-release-please-version
+        ACTION_VERSION: "0.7.0" # x-release-please-version
         FAIL_ON: ${{ inputs.fail-on }}
         MIN_GRADE: ${{ inputs.min-grade }}
         SAVE_AUDITS: ${{ inputs.save-audits }}
