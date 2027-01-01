@@ -260,18 +260,114 @@ fn the_working_tree_is_left_untouched() {
     assert!(!repo.path().join("skills/demo/one/references").exists());
 }
 
-/// A skill folder outside `skills/` cannot be scored at the ref, because its
-/// key is an absolute path. It scores fine today; only the comparison fails.
-fn repo_with_a_loose_skill() -> (tempfile::TempDir, String) {
-    let repo = repo_with_history();
-    write(repo.path(), "extra/loose/SKILL.md", THIN);
-    let loose = repo.path().join("extra/loose").display().to_string();
-    (repo, loose)
+/// The thin skill at `dir` in the commit tagged `base`, the richer one now.
+fn repo_with_skill_at(dir: &str) -> tempfile::TempDir {
+    let repo = tempfile::tempdir().expect("temp repo");
+    let p = repo.path();
+    git(p, &["init", "-q", "-b", "main"]);
+    let skill_md = Path::new(dir).join("SKILL.md");
+    write(p, skill_md.to_str().expect("utf-8"), THIN);
+    git(p, &["add", "."]);
+    git(p, &["commit", "-q", "-m", "base"]);
+    git(p, &["tag", "base"]);
+    write(p, skill_md.to_str().expect("utf-8"), RICHER);
+    repo
+}
+
+/// Apart from the name, a comparison does not depend on where the skill is.
+#[test]
+fn a_skill_outside_skills_compares_like_one_under_it() {
+    let scores = |v: &Value| {
+        let side = |s: &str| (v[s]["total"].clone(), v[s]["dimensions"].clone());
+        (side("baseline"), side("current"), v["delta"].clone())
+    };
+    let under = repo_with_skill_at("skills/demo");
+    let args = ["--json", "--base", "base"];
+    let want = json(&run(under.path(), "evaluate", &["demo"], &args));
+    assert_eq!(want["status"], "changed");
+
+    let repo = repo_with_skill_at(".agents/skills/demo");
+    let skill = repo.path().join(".agents/skills/demo");
+    let skill = skill.to_str().expect("utf-8");
+    let one = json(&run(repo.path(), "evaluate", &[skill], &args));
+    let many = json(&run(repo.path(), "batch", &[skill], &args));
+    for got in [&one, &many[0]] {
+        assert_eq!(got["status"], "changed", "{got}");
+        assert_eq!(scores(got), scores(&want));
+        for name in [
+            &got["skill"],
+            &got["baseline"]["skill"],
+            &got["current"]["skill"],
+        ] {
+            assert_eq!(name, ".agents/skills/demo");
+        }
+    }
+}
+
+#[test]
+fn a_skill_at_the_repo_root_compares() {
+    let repo = repo_with_skill_at("");
+    write(repo.path(), "SKILL.md", THIN);
+    let root = repo.path().to_str().expect("utf-8");
+    let v = json(&run(
+        repo.path(),
+        "evaluate",
+        &[root],
+        &["--json", "--base", "base"],
+    ));
+    assert_eq!(v["status"], "unchanged", "{v}");
+    assert_eq!(v["skill"], ".");
+    assert_eq!(v["baseline"]["errors"], v["current"]["errors"]);
+}
+
+#[test]
+fn relative_paths_give_the_name_from_the_repo_root() {
+    let repo = repo_with_skill_at(".agents/skills/demo");
+    for (cwd, root, skill) in [
+        ("", ".", "./.agents/skills/demo"),
+        (".agents", "..", "../.agents/skills/demo"),
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_pantheon-skill-auditor"))
+            .current_dir(repo.path().join(cwd))
+            .args(["evaluate", skill, "--repo-root", root])
+            .args(["--json", "--base", "base"])
+            .output()
+            .expect("run pantheon-skill-auditor");
+        let v = json(&out);
+        assert_eq!(v["skill"], ".agents/skills/demo", "from {cwd:?}");
+        assert_eq!(v["status"], "changed", "from {cwd:?}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_linked_skill_compares_with_the_folder_behind_the_link() {
+    let repo = repo_with_skill_at("skills/demo");
+    let link = repo.path().join(".claude/skills/demo");
+    fs::create_dir_all(link.parent().expect("parent")).expect("mkdir");
+    std::os::unix::fs::symlink("../../skills/demo", &link).expect("link");
+    let v = json(&run(
+        repo.path(),
+        "evaluate",
+        &[link.to_str().expect("utf-8")],
+        &["--json", "--base", "base"],
+    ));
+    assert_eq!(v["status"], "changed", "{v}");
+    assert_eq!(v["skill"], ".claude/skills/demo");
+}
+
+/// A skill outside the repository has no version at a ref. It scores fine; only
+/// the comparison fails. The second folder must outlive the run.
+fn repo_with_a_loose_skill() -> (tempfile::TempDir, tempfile::TempDir, String) {
+    let elsewhere = tempfile::tempdir().expect("temp dir");
+    write(elsewhere.path(), "loose/SKILL.md", THIN);
+    let loose = elsewhere.path().join("loose").display().to_string();
+    (repo_with_history(), elsewhere, loose)
 }
 
 #[test]
 fn a_failed_comparison_stays_in_the_json_with_its_error() {
-    let (repo, loose) = repo_with_a_loose_skill();
+    let (repo, _elsewhere, loose) = repo_with_a_loose_skill();
     let v = json(&run(
         repo.path(),
         "batch",
@@ -294,7 +390,7 @@ fn a_failed_comparison_stays_in_the_json_with_its_error() {
 
 #[test]
 fn a_failed_comparison_does_not_hide_the_score_in_text() {
-    let (repo, loose) = repo_with_a_loose_skill();
+    let (repo, _elsewhere, loose) = repo_with_a_loose_skill();
     let out = run(
         repo.path(),
         "batch",
