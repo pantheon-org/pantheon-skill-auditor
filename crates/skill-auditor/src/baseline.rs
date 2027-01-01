@@ -104,40 +104,44 @@ pub fn resolve(repo_root: &Path, name: &str) -> Result<BaseRef, String> {
     })
 }
 
-/// Score the skill folder `skills/<skill_key>` as it was at `base`. `Ok(None)`
-/// means the skill does not exist at the ref.
+/// Score the skill folder `dir` as it was at `base`, and record it as `name`.
+/// `dir` is relative to the repo root and uses `/`; empty is the root itself.
+/// `Ok(None)` means the skill does not exist there at the ref.
 pub fn score_at_ref(
     repo_root: &Path,
     base: &BaseRef,
-    skill_key: &str,
+    dir: &str,
+    name: &str,
 ) -> Result<Option<AuditResult>, String> {
-    let key_path = Path::new(skill_key);
-    let escapes = key_path.is_absolute()
-        || key_path
+    let dir_path = Path::new(dir);
+    let escapes = dir_path.is_absolute()
+        || dir_path
             .components()
             .any(|c| !matches!(c, std::path::Component::Normal(_)));
     if escapes {
         return Err(format!(
-            "skill {skill_key} is not under {}/skills, so it has no version at a ref",
+            "skill {name} is not inside {}, so it has no version at a ref",
             repo_root.display()
         ));
     }
 
-    let prefix = format!("skills/{skill_key}");
-    let listing = git(
-        repo_root,
-        &[
-            "ls-tree",
-            "-r",
-            "-z",
-            "--name-only",
-            "--full-tree",
-            &base.sha,
-            "--",
-            &format!("{prefix}/"),
-        ],
-    )
-    .map_err(|e| format!("cannot run git: {e}"))?;
+    let prefix = if dir.is_empty() {
+        String::new()
+    } else {
+        format!("{dir}/")
+    };
+    let mut args = vec![
+        "ls-tree",
+        "-r",
+        "-z",
+        "--name-only",
+        "--full-tree",
+        &base.sha,
+    ];
+    if !prefix.is_empty() {
+        args.extend(["--", &prefix]);
+    }
+    let listing = git(repo_root, &args).map_err(|e| format!("cannot run git: {e}"))?;
     if !listing.status.success() {
         return Err(format!(
             "git ls-tree failed at {}: {}",
@@ -145,10 +149,10 @@ pub fn score_at_ref(
             String::from_utf8_lossy(&listing.stderr).trim()
         ));
     }
-    let skill_md = format!("{prefix}/SKILL.md");
+    let skill_md = format!("{prefix}SKILL.md");
     let files: Vec<String> = String::from_utf8_lossy(&listing.stdout)
         .split('\0')
-        .filter(|p| !p.is_empty() && !p.contains("/.audits/"))
+        .filter(|p| !p.is_empty() && !p.starts_with(".audits/") && !p.contains("/.audits/"))
         .map(str::to_string)
         .collect();
     if !files.contains(&skill_md) {
@@ -156,6 +160,12 @@ pub fn score_at_ref(
     }
 
     let scratch = Scratch::new().map_err(|e| format!("cannot create a scratch directory: {e}"))?;
+    // The validator compares the folder's name with the skill's, so a skill at the
+    // repo root keeps the name of the checkout.
+    let root = match repo_root.canonicalize() {
+        Ok(real) if dir.is_empty() => scratch.path().join(real.file_name().unwrap_or_default()),
+        _ => scratch.path().to_path_buf(),
+    };
     for file in &files {
         let blob = git(repo_root, &["show", &format!("{}:{file}", base.sha)])
             .map_err(|e| format!("cannot run git: {e}"))?;
@@ -166,16 +176,16 @@ pub fn score_at_ref(
                 String::from_utf8_lossy(&blob.stderr).trim()
             ));
         }
-        let dest = scratch.path().join(file);
+        let dest = root.join(file);
         if let Some(parent) = dest.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("write {file}: {e}"))?;
         }
         std::fs::write(&dest, &blob.stdout).map_err(|e| format!("write {file}: {e}"))?;
     }
 
-    let mut result = scorer::score(&scratch.path().join(&skill_md))
-        .map_err(|e| format!("scoring {skill_key} at {} failed: {e}", base.name))?;
-    result.skill = skill_key.to_string();
+    let mut result = scorer::score(&root.join(&skill_md))
+        .map_err(|e| format!("scoring {name} at {} failed: {e}", base.name))?;
+    result.skill = name.to_string();
     Ok(Some(result))
 }
 
@@ -315,13 +325,16 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_key_that_escapes_skills_is_rejected() {
+    fn a_folder_that_escapes_the_repository_is_rejected() {
         let base = BaseRef {
             name: "x".into(),
             sha: "0".repeat(40),
         };
-        for key in ["../other", "/abs/path", "a/../b"] {
-            assert!(score_at_ref(Path::new("."), &base, key).is_err(), "{key}");
+        for dir in ["../other", "/abs/path", "a/../b"] {
+            assert!(
+                score_at_ref(Path::new("."), &base, dir, dir).is_err(),
+                "{dir}"
+            );
         }
     }
 }
