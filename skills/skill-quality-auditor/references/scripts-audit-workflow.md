@@ -77,11 +77,20 @@ pantheon-skill-auditor batch <skill1> <skill2> --repo-root <checkout> --base ori
 `--base <ref>` reads the whole skill folder (`SKILL.md`, `references/`, `evals/`, `assets/`) at the ref with `git show` into a temporary folder, scores it, scores the current tree, and reports the delta. The working tree is not touched, and `--store` still stores only the current result.
 
 - **Needs a checkout:** `--repo-root` must point at a git checkout. An installed copy of the skills is not a repository.
+- **Anywhere in the repository:** name a skill under `skills/` by its key, and any other by a path that starts with `./`, `../` or `/`, such as `./.agents/skills/demo`. Results name it by its path from the repository root.
 - **New skills:** a skill that does not exist at the ref is reported as `new` with no baseline. It is not an error.
 - **Bad refs:** a ref that does not resolve fails the whole run with a clear message. A ref that starts with `-` is rejected before it reaches git.
 - **Shallow clones:** the ref must be in the clone's history. In CI, fetch enough depth (`fetch-depth: 0`, or `git fetch --deepen=<n>`) before using `--base`.
 - **Output:** with `--json`, `evaluate` prints one comparison record and `batch` an array. Each record has `schema_version` (1), `base` (`ref`, `sha`), `skill`, `status` (`new`, `changed` or `unchanged`), `baseline`, `current`, `delta` and `dimension_deltas`. Without `--base` the output is unchanged.
 - **Grades:** `--base` never changes a score. `--fail-below` still gates the current result.
+
+### Prune stored audits
+
+```bash
+pantheon-skill-auditor prune-audits [--keep <n>] [--dry-run]
+```
+
+Keeps the newest `--keep` audits (default: 5) of every skill in the repository, wherever it is. `--audits-dir <dir>` prunes one folder only. Worktrees, submodules and `node_modules` outside `skills/` are left alone.
 
 ### Duplication detection
 
@@ -239,7 +248,7 @@ jobs:
 ## Stored Audit Output
 
 `evaluate --store` and `batch --store` write each audit next to the skill it scored, in
-`skills/<domain>/<skill>/.audits/<date>/`:
+`<skill folder>/.audits/<date>/`:
 
 - `audit.json`: the scores, grade and findings, for tools and `check-stored`
 - `Analysis.md`: the dimension-by-dimension write-up
